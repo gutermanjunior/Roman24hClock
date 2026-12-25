@@ -1,75 +1,477 @@
+<!--
+    Project: Roman24hClock
+    File: watchface.xml
+    Version: WFF v1 — Faithful port of Facer Roman 24h Clock
+    Coordinates: São Paulo (-23.584001, -46.642150, UTC-3)
+    Active: Solar disc + terminator rays + 24 Roman numerals (IIII) + sunrise/sunset
+            + orbiting digital time + floating hour/minute hands + red second hand
+    Ambient (AOD): Dimmed floating hour/minute hands + dimmed orbiting digital time
+-->
+
 <WatchFace
-    height="450"
-    width="450">
+    width="450"
+    height="450">
+
     <Metadata
         key="CLOCK_TYPE"
-        value="DIGITAL" />
-    <Scene>
-        <DigitalClock
-            height="450"
-            width="450"
+        value="ANALOG" />
+
+    <Scene backgroundColor="#FF000000">
+
+        <!-- ============================================================ -->
+        <!-- 01. Solar Day/Night Disc (r=140) + Horizon Terminator Rays   -->
+        <!-- ============================================================ -->
+
+        <PartDraw
+            name="solar_disc"
             x="0"
-            y="0">
-            <TimeText
-                format="hh:mm"
-                height="100"
-                width="450"
-                x="0"
-                y="175">
-                <Variant
-                    mode="AMBIENT"
-                    target="alpha"
-                    value="0" />
-                <Font
-                    color="#ffffffff"
-                    family="SYNC_TO_DEVICE"
-                    size="128" />
-            </TimeText>
-            <TimeText
-                alpha="0"
-                format="hh:mm"
-                height="100"
-                width="450"
-                x="0"
-                y="175">
-                <Variant
-                    mode="AMBIENT"
-                    target="alpha"
-                    value="255" />
-                <Font
-                    color="#ffffffff"
-                    family="SYNC_TO_DEVICE"
-                    size="128"
-                    weight="THIN" />
-            </TimeText>
-        </DigitalClock>
+            y="0"
+            width="450"
+            height="450">
+
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="0" />
+
+            <!-- Daytime gray disc (r = 140, diameter = 280) -->
+            <Ellipse
+                x="85"
+                y="85"
+                width="280"
+                height="280">
+                <Fill color="#FF868686" />
+            </Ellipse>
+
+            <!-- Nighttime black wedge overlay: sunset -> midnight -> sunrise -->
+            <Arc
+                centerX="225"
+                centerY="225"
+                width="142"
+                height="142"
+                startAngle="90"
+                endAngle="270"
+                direction="CLOCKWISE">
+                <Transform
+                    target="startAngle"
+                    value="((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))+(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))-12.0)*15.0" />
+                <Transform
+                    target="endAngle"
+                    value="((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))-(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))+12.0)*15.0" />
+                <Stroke
+                    color="#FF000000"
+                    thickness="142" />
+            </Arc>
+
+        </PartDraw>
+
+        <!-- Sunrise terminator line (center to rim) -->
+        <PartDraw
+            name="sunrise_ray"
+            x="0"
+            y="0"
+            width="450"
+            height="450"
+            pivotX="0.5"
+            pivotY="0.5">
+
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="0" />
+
+            <Transform
+                target="angle"
+                value="(((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))-(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))-12.0)*15.0+360.0)%360.0" />
+
+            <Line
+                startX="225"
+                startY="225"
+                endX="225"
+                endY="0">
+                <Stroke
+                    color="#FF9E9E9E"
+                    thickness="1.5" />
+            </Line>
+
+        </PartDraw>
+
+        <!-- Sunset terminator line (center to rim) -->
+        <PartDraw
+            name="sunset_ray"
+            x="0"
+            y="0"
+            width="450"
+            height="450"
+            pivotX="0.5"
+            pivotY="0.5">
+
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="0" />
+
+            <Transform
+                target="angle"
+                value="(((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))+(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))-12.0)*15.0+360.0)%360.0" />
+
+            <Line
+                startX="225"
+                startY="225"
+                endX="225"
+                endY="0">
+                <Stroke
+                    color="#FF9E9E9E"
+                    thickness="1.5" />
+            </Line>
+
+        </PartDraw>
+
+        <!-- ============================================================ -->
+        <!-- 02. All 24 Roman Numerals (XII at top, IIII at 4)            -->
+        <!-- ============================================================ -->
+
         <Group
-            name="hello_world"
-            height="450"
-            width="450"
+            name="roman_numerals"
             x="0"
-            y="0">
-            <PartText
-                height="50"
-                width="450"
-                x="0"
-                y="285">
-                <Variant
-                    mode="AMBIENT"
-                    target="alpha"
-                    value="0" />
+            y="0"
+            width="450"
+            height="450">
+
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="0" />
+
+            <PartText x="189" y="7" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XII</Template></Font></Text>
+            </PartText>
+            <PartText x="242" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XIII</Template></Font></Text>
+            </PartText>
+            <PartText x="292" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XIV</Template></Font></Text>
+            </PartText>
+            <PartText x="334" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XV</Template></Font></Text>
+            </PartText>
+            <PartText x="367" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XVI</Template></Font></Text>
+            </PartText>
+            <PartText x="387" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XVII</Template></Font></Text>
+            </PartText>
+            <PartText x="394" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XVIII</Template></Font></Text>
+            </PartText>
+            <PartText x="387" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XIX</Template></Font></Text>
+            </PartText>
+            <PartText x="367" y="314" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XX</Template></Font></Text>
+            </PartText>
+            <PartText x="334" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XXI</Template></Font></Text>
+            </PartText>
+            <PartText x="292" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XXII</Template></Font></Text>
+            </PartText>
+            <PartText x="242" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XXIII</Template></Font></Text>
+            </PartText>
+            <PartText x="189" y="417" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XXIV</Template></Font></Text>
+            </PartText>
+            <PartText x="136" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>I</Template></Font></Text>
+            </PartText>
+            <PartText x="86" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>II</Template></Font></Text>
+            </PartText>
+            <PartText x="44" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>III</Template></Font></Text>
+            </PartText>
+            <PartText x="11" y="315" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>IIII</Template></Font></Text>
+            </PartText>
+            <PartText x="-9" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>V</Template></Font></Text>
+            </PartText>
+            <PartText x="-16" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>VI</Template></Font></Text>
+            </PartText>
+            <PartText x="-9" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>VII</Template></Font></Text>
+            </PartText>
+            <PartText x="11" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>VIII</Template></Font></Text>
+            </PartText>
+            <PartText x="44" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>IX</Template></Font></Text>
+            </PartText>
+            <PartText x="86" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>X</Template></Font></Text>
+            </PartText>
+            <PartText x="136" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XI</Template></Font></Text>
+            </PartText>
+
+        </Group>
+
+        <!-- ============================================================ -->
+        <!-- 03. Sunrise & Sunset Text (left & right below horizon)       -->
+        <!-- ============================================================ -->
+
+        <Group
+            name="solar_texts"
+            x="0"
+            y="0"
+            width="450"
+            height="450">
+
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="0" />
+
+            <!-- Sunrise (Facer X=80, Y=180 -> WFF center 113, 253) -->
+            <PartText x="58" y="237" width="110" height="32">
                 <Text align="CENTER">
-                    <Font
-                        color="#ffffffff"
-                        family="SYNC_TO_DEVICE"
-                        size="36">
-                        <Template>Roman24hClock</Template><!--%s
-                            <Parameter expression="greeting" />
-                            Roman24hClock
-                        </Template>-->
+                    <Font color="#FFFFFFFF" family="SYNC_TO_DEVICE" size="22" weight="BOLD">
+                        <Template>%d:%02d<Parameter expression="round(floor(round((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))-(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))*60.0)/60.0))" /><Parameter expression="round((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))-(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))*60.0)%60" /></Template>
                     </Font>
                 </Text>
             </PartText>
+
+            <!-- Sunset (Facer X=240, Y=180 -> WFF center 338, 253) -->
+            <PartText x="283" y="237" width="110" height="32">
+                <Text align="CENTER">
+                    <Font color="#FFFFFFFF" family="SYNC_TO_DEVICE" size="22" weight="BOLD">
+                        <Template>%d:%02d<Parameter expression="round(floor(round((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))+(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))*60.0)/60.0))" /><Parameter expression="round((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))+(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))*60.0)%60" /></Template>
+                    </Font>
+                </Text>
+            </PartText>
+
         </Group>
+
+        <!-- ============================================================ -->
+        <!-- 04. Orbiting 24h Digital Time (Active + Ambient)             -->
+        <!--     Facer: (160 + 15*sin(m), 260 + 15*cos(m)), size 21       -->
+        <!-- ============================================================ -->
+
+        <PartText
+            name="digital_time"
+            x="150"
+            y="343"
+            width="150"
+            height="44">
+
+            <Transform
+                target="x"
+                value="150.0+21.1*sin(rad([MINUTE_SECOND]*6.0))" />
+            <Transform
+                target="y"
+                value="343.0+21.1*cos(rad([MINUTE_SECOND]*6.0))" />
+
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="128" />
+
+            <Text align="CENTER">
+                <Font
+                    color="#FFFFFFFF"
+                    family="SYNC_TO_DEVICE"
+                    size="30"
+                    weight="BOLD">
+                    <Template>%d:%02d<Parameter expression="[HOUR_0_23]" /><Parameter expression="[MINUTE]" /></Template>
+                </Font>
+            </Text>
+
+        </PartText>
+
+        <!-- ============================================================ -->
+        <!-- 05. Floating 24-Hour Hand (Active + Ambient)                 -->
+        <!-- ============================================================ -->
+
+        <PartDraw
+            name="hour_hand"
+            x="0"
+            y="0"
+            width="450"
+            height="450"
+            pivotX="0.5"
+            pivotY="0.5">
+
+            <Transform
+                target="angle"
+                value="([HOUR_0_23_MINUTE]*15.0+180.0)%360.0" />
+
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="95" />
+
+            <!-- Circular pommel base (r = 78) -->
+            <Ellipse
+                x="219"
+                y="141"
+                width="12"
+                height="12">
+                <Fill color="#FFFFFFFF" />
+            </Ellipse>
+
+            <!-- Hollow blade body (r = 84..146) -->
+            <RoundRectangle
+                x="219"
+                y="79"
+                width="12"
+                height="62"
+                cornerRadiusX="4"
+                cornerRadiusY="4">
+                <Fill color="#FF383838" />
+                <Stroke
+                    color="#FFFFFFFF"
+                    thickness="2.5" />
+            </RoundRectangle>
+
+            <!-- Pointed needle tip (r = 146..156) -->
+            <Line
+                startX="225"
+                startY="79"
+                endX="225"
+                endY="69">
+                <Stroke
+                    color="#FFFFFFFF"
+                    thickness="2.5" />
+            </Line>
+
+        </PartDraw>
+
+        <!-- ============================================================ -->
+        <!-- 06. Floating 60-Minute Hand (Active + Ambient)               -->
+        <!-- ============================================================ -->
+
+        <PartDraw
+            name="minute_hand"
+            x="0"
+            y="0"
+            width="450"
+            height="450"
+            pivotX="0.5"
+            pivotY="0.5">
+
+            <Transform
+                target="angle"
+                value="[MINUTE_SECOND]*6.0" />
+
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="95" />
+
+            <!-- Circular pommel base (r = 80) -->
+            <Ellipse
+                x="220"
+                y="140"
+                width="10"
+                height="10">
+                <Fill color="#FFFFFFFF" />
+            </Ellipse>
+
+            <!-- Skeletonized white ladder blade (r = 85..184) -->
+            <RoundRectangle
+                x="219"
+                y="41"
+                width="12"
+                height="99"
+                cornerRadiusX="3"
+                cornerRadiusY="3">
+                <Fill color="#FFFFFFFF" />
+            </RoundRectangle>
+
+            <!-- Cutout windows -->
+            <Rectangle x="222" y="106" width="6" height="28">
+                <Fill color="#FF282828" />
+            </Rectangle>
+            <Rectangle x="222" y="86" width="6" height="14">
+                <Fill color="#FF111111" />
+            </Rectangle>
+            <Rectangle x="222" y="67" width="6" height="13">
+                <Fill color="#FF111111" />
+            </Rectangle>
+            <Rectangle x="222" y="49" width="6" height="12">
+                <Fill color="#FF111111" />
+            </Rectangle>
+
+        </PartDraw>
+
+        <!-- ============================================================ -->
+        <!-- 07. Red Second Hand (Active only)                            -->
+        <!-- ============================================================ -->
+
+        <PartDraw
+            name="second_hand"
+            x="0"
+            y="0"
+            width="450"
+            height="450"
+            pivotX="0.5"
+            pivotY="0.5">
+
+            <Transform
+                target="angle"
+                value="[SECOND_MILLISECOND]*6.0" />
+
+            <Variant
+                mode="AMBIENT"
+                target="alpha"
+                value="0" />
+
+            <!-- Counterweight (r = 0..-95) -->
+            <RoundRectangle
+                x="221"
+                y="225"
+                width="8"
+                height="95"
+                cornerRadiusX="2"
+                cornerRadiusY="2">
+                <Fill color="#FFB30000" />
+            </RoundRectangle>
+
+            <!-- Mid shaft (r = 0..110) -->
+            <RoundRectangle
+                x="222"
+                y="115"
+                width="6"
+                height="110"
+                cornerRadiusX="2"
+                cornerRadiusY="2">
+                <Fill color="#FFB30000" />
+            </RoundRectangle>
+
+            <!-- Fine needle tip (r = 105..204) -->
+            <RoundRectangle
+                x="223"
+                y="21"
+                width="4"
+                height="96"
+                cornerRadiusX="2"
+                cornerRadiusY="2">
+                <Fill color="#FFB30000" />
+            </RoundRectangle>
+
+            <!-- Center pivot dot -->
+            <Ellipse
+                x="221"
+                y="221"
+                width="8"
+                height="8">
+                <Fill color="#FF1A1A1A" />
+            </Ellipse>
+
+        </PartDraw>
+
     </Scene>
+
 </WatchFace>

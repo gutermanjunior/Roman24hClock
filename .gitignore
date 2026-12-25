@@ -36,3 +36,14 @@ key.properties
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# =============================================================================
+# Restricted local font dependencies
+# =============================================================================
+
+# Ludwigon Personal Use Regular — Ibra Creative Studio
+watchface/src/main/res/font/ludwigon_regular.otf
+
+# Downloaded font archives and accompanying documentation
+*Font_Family*.zip
+*Personal_Use*README.txt

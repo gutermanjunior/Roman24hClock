@@ -1,0 +1,3 @@
+To learn more about the font family and its license, visit https://www.fontmirror.com/ludwigon-personal-use-regular
+
+Ludwigon Personal Use Regular: A font whispering tales of old-world charm with a modern twist.  Its elegant serifs and balanced letterforms create a timeless feel, perfect for projects needing a touch of sophisticated simplicity.  Classic yet contemporary, it effortlessly blends tradition and modernity.
