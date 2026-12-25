@@ -1,0 +1,38 @@
+
+# Android Studio / IntelliJ IDEA
+*.iml
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
+
+# Gradle and build artifacts
+.gradle/
+/build/
+.externalNativeBuild/
+.cxx/
+
+# Local Android SDK configuration
+local.properties
+
+# IDE captures
+/captures/
+
+# Signing keys and credentials
+*.jks
+*.keystore
+*.p12
+keystore.properties
+key.properties
+.env
+.env.*
+!.env.example
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
