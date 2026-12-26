@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Roman24hClock"
 include(":watchface")
+include(":solar-engine")
+include(":solar-provider")

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Roman 24h Solar Provider</string>
+    <string name="complication_label">Solar Engine (Roman 24h)</string>
+</resources>
