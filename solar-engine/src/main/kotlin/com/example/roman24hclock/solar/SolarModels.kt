@@ -24,11 +24,24 @@ enum class SolarUnavailableReason {
 }
 
 sealed interface SolarState {
+    /**
+     * Standard day with a paired sunrise and sunset inside the civil local window.
+     * Note: daylightMinutes is calculated as Duration.between(sunrise, sunset).toMinutes().
+     */
     data class Normal(
         val sunrise: ZonedDateTime,
         val sunset: ZonedDateTime,
         val daylightMinutes: Long,
         val geometry: SolarGeometry
+    ) : SolarState
+
+    /**
+     * Day with a single solar event (only a sunrise or only a sunset) inside the civil local window.
+     */
+    data class SingleEvent(
+        val date: LocalDate,
+        val eventTime: ZonedDateTime,
+        val isSunrise: Boolean
     ) : SolarState
 
     data class PolarDay(val date: LocalDate) : SolarState

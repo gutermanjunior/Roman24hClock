@@ -10,6 +10,7 @@ import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
@@ -67,15 +68,17 @@ class PermissionActivity : Activity() {
             }
             requestComplicationUpdate()
 
-            if (!locationRepository.hasBackgroundLocationPermission()) {
-                Log.d(TAG, "Requesting ACCESS_BACKGROUND_LOCATION (step 2)")
-                ActivityCompat.requestPermissions(
-                    this@PermissionActivity,
-                    arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
-                    REQ_BACKGROUND
-                )
-            } else {
-                finish()
+            if (!isFinishing && !isDestroyed) {
+                if (!locationRepository.hasBackgroundLocationPermission()) {
+                    Log.d(TAG, "Requesting ACCESS_BACKGROUND_LOCATION (step 2)")
+                    ActivityCompat.requestPermissions(
+                        this@PermissionActivity,
+                        arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
+                        REQ_BACKGROUND
+                    )
+                } else {
+                    finish()
+                }
             }
         }
     }
@@ -94,6 +97,7 @@ class PermissionActivity : Activity() {
     override fun onDestroy() {
         super.onDestroy()
         fetchJob?.cancel()
+        activityScope.cancel()
     }
 
     companion object {

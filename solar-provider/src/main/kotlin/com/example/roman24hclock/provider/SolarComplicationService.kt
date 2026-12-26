@@ -23,6 +23,12 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
     private val locationRepository by lazy { LocationRepository(applicationContext) }
     private val timeFormatter = DateTimeFormatter.ofPattern("H:mm")
 
+    @Volatile
+    private var cachedStateKey: SolarCacheKey? = null
+
+    @Volatile
+    private var cachedState: SolarState? = null
+
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData {
         Log.d(TAG, "onComplicationRequest for instanceId=${request.complicationInstanceId}")
 
@@ -37,8 +43,21 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
             return buildUnavailableData(SolarUnavailableReason.LOCATION_UNAVAILABLE)
         }
 
-        val state = SolarCalculator.calculate(coordinates, LocalDate.now(), ZoneId.systemDefault())
-        Log.d(TAG, "Calculated SolarState for lat=${coordinates.latitude}, lon=${coordinates.longitude}: $state")
+        val today = LocalDate.now()
+        val zone = ZoneId.systemDefault()
+        val bucket = bucketCoordinates(coordinates)
+        val key = SolarCacheKey(bucket, today, zone)
+
+        val state = if (cachedStateKey == key && cachedState != null) {
+            Log.d(TAG, "Reusing in-memory calculated SolarState for bucket=$bucket, date=$today")
+            cachedState!!
+        } else {
+            val calculated = SolarCalculator.calculate(coordinates, today, zone)
+            cachedStateKey = key
+            cachedState = calculated
+            Log.d(TAG, "Calculated new SolarState for bucket=$bucket, date=$today: $calculated")
+            calculated
+        }
 
         return mapSolarStateToComplicationData(state)
     }
@@ -52,6 +71,12 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
         val previewDate = LocalDate.of(2026, 12, 25)
         val state = SolarCalculator.calculate(spCoords, previewDate, ZoneId.of("America/Sao_Paulo"))
         return mapSolarStateToComplicationData(state)
+    }
+
+    private fun bucketCoordinates(coords: Coordinates): String {
+        val latBucket = Math.round(coords.latitude * 100.0) / 100.0
+        val lonBucket = Math.round(coords.longitude * 100.0) / 100.0
+        return "$latBucket,$lonBucket"
     }
 
     private fun mapSolarStateToComplicationData(state: SolarState): ComplicationData {
@@ -78,6 +103,21 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
                 )
                     .setTitle(PlainComplicationText.Builder(sunriseStr).build())
                     .setText(PlainComplicationText.Builder(sunsetStr).build())
+                    .setTapAction(tapIntent)
+                    .build()
+            }
+
+            is SolarState.SingleEvent -> {
+                val timeStr = state.eventTime.toLocalTime().format(timeFormatter)
+                val typeStr = if (state.isSunrise) "SR" else "SS"
+                RangedValueComplicationData.Builder(
+                    value = 0f,
+                    min = 0f,
+                    max = 360f,
+                    contentDescription = PlainComplicationText.Builder("Solar Single Event").build()
+                )
+                    .setTitle(PlainComplicationText.Builder(timeStr).build())
+                    .setText(PlainComplicationText.Builder(typeStr).build())
                     .setTapAction(tapIntent)
                     .build()
             }
@@ -135,6 +175,12 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
 
         return NoDataComplicationData(placeholder = placeholderData)
     }
+
+    private data class SolarCacheKey(
+        val coordinatesBucket: String,
+        val date: LocalDate,
+        val zoneId: ZoneId
+    )
 
     companion object {
         private const val TAG = "SolarComplication"

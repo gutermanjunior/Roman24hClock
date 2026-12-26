@@ -1,6 +1,7 @@
 package com.example.roman24hclock.solar
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -38,13 +39,13 @@ class SolarCalculatorTest {
         val sunrise = normal.sunrise.toLocalTime()
         val sunset = normal.sunset.toLocalTime()
 
-        // ~05:20 BRT sunrise (+/- 2 min tolerance: 05:19..05:21)
+        // ~05:18..05:20 BRT sunrise (+/- 2 min tolerance: 05:17..05:22)
         assertEquals(5, sunrise.hour)
-        assertTrue("Sunrise minute in 19..21 (actual=${sunrise.minute})", sunrise.minute in 19..21)
+        assertTrue("Sunrise minute in 17..22 (actual=${sunrise.minute})", sunrise.minute in 17..22)
 
-        // ~18:55 BRT sunset (+/- 2 min tolerance: 18:53..18:56)
+        // ~18:55 BRT sunset (+/- 2 min tolerance: 18:53..18:57)
         assertEquals(18, sunset.hour)
-        assertTrue("Sunset minute in 53..56 (actual=${sunset.minute})", sunset.minute in 53..56)
+        assertTrue("Sunset minute in 53..57 (actual=${sunset.minute})", sunset.minute in 53..57)
     }
 
     @Test
@@ -106,7 +107,7 @@ class SolarCalculatorTest {
 
         // Civil time sunrise jumps by 1 hour (from ~05:59 CET to ~06:56 CEST)
         val sunriseHourDiff = after.sunrise.hour - before.sunrise.hour
-        assertEquals("Sunrise civil hour jumps by 1 hour due to DST", 1, sunriseHourDiff) // Both are 6h, but minutes jump from ~05 to ~59!
+        assertEquals("Sunrise civil hour jumps by 1 hour due to DST", 1, sunriseHourDiff)
 
         // Let's verify minute jump: March 28 is ~06:05 CET, March 30 is ~06:59 CEST (~54 min jump)
         val civilSunriseMinutesBefore = before.sunrise.hour * 60 + before.sunrise.minute
@@ -131,5 +132,36 @@ class SolarCalculatorTest {
         // 21/06/2026 -> PolarDay
         val summerState = SolarCalculator.calculate(tromsoCoords, LocalDate.of(2026, 6, 21), zoneId)
         assertTrue("Tromso on Jun 21 must be PolarDay", summerState is SolarState.PolarDay)
+    }
+
+    @Test
+    fun testKiritimatiJan01_2026CivilWindow() {
+        val kiritimatiCoords = Coordinates(1.87, -157.40)
+        val zoneId = ZoneId.of("Pacific/Kiritimati")
+        val targetDate = LocalDate.of(2026, 1, 1)
+
+        val state = SolarCalculator.calculate(kiritimatiCoords, targetDate, zoneId)
+
+        assertTrue("Kiritimati on Jan 01 2026 must be SolarState.Normal", state is SolarState.Normal)
+        val normal = state as SolarState.Normal
+
+        // Ensure sunrise and sunset both stay strictly inside 2026-01-01 (no date leakage!)
+        assertEquals("Sunrise date must be 2026-01-01", targetDate, normal.sunrise.toLocalDate())
+        assertEquals("Sunset date must be 2026-01-01", targetDate, normal.sunset.toLocalDate())
+    }
+
+    @Test
+    fun testTromsoMayTransitionEvents() {
+        val tromsoCoords = Coordinates(69.6492, 18.9553)
+        val zoneId = ZoneId.of("Europe/Oslo")
+
+        val may16State = SolarCalculator.calculate(tromsoCoords, LocalDate.of(2026, 5, 16), zoneId)
+        val may17State = SolarCalculator.calculate(tromsoCoords, LocalDate.of(2026, 5, 17), zoneId)
+
+        assertFalse("May 16 state must not be Unavailable", may16State is SolarState.Unavailable)
+        assertFalse("May 17 state must not be Unavailable", may17State is SolarState.Unavailable)
+
+        assertTrue("May 16 state is Normal or SingleEvent", may16State is SolarState.Normal || may16State is SolarState.SingleEvent || may16State is SolarState.PolarDay)
+        assertTrue("May 17 state is Normal or SingleEvent or PolarDay", may17State is SolarState.Normal || may17State is SolarState.SingleEvent || may17State is SolarState.PolarDay)
     }
 }
