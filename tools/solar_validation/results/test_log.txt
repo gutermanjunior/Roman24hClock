@@ -1,0 +1,26 @@
+test_annual_csv (test_compare_solar.SolarTests.test_annual_csv) ... ok
+test_complete_gregorian_leap_year_rule (test_compare_solar.SolarTests.test_complete_gregorian_leap_year_rule) ... ok
+test_empty_csv_is_rejected (test_compare_solar.SolarTests.test_empty_csv_is_rejected) ... ok
+test_empty_or_invalid_statistics_are_rejected (test_compare_solar.SolarTests.test_empty_or_invalid_statistics_are_rejected) ... ok
+test_gregorian_century_years_are_supported (test_compare_solar.SolarTests.test_gregorian_century_years_are_supported) ... ok
+test_leap_century_phase_policy (test_compare_solar.SolarTests.test_leap_century_phase_policy) ... ok
+test_leap_day_is_inserted_without_march_phase_jump (test_compare_solar.SolarTests.test_leap_day_is_inserted_without_march_phase_jump) ... ok
+test_polar_day_is_reported_explicitly (test_compare_solar.SolarTests.test_polar_day_is_reported_explicitly) ... ok
+test_reference_seasonality_and_default_site (test_compare_solar.SolarTests.test_reference_seasonality_and_default_site) ... ok
+test_report_rejects_invalid_tolerances_and_top_n (test_compare_solar.SolarTests.test_report_rejects_invalid_tolerances_and_top_n) ... ok
+test_rounding_half_up_and_midnight_wrap (test_compare_solar.SolarTests.test_rounding_half_up_and_midnight_wrap) ... ok
+test_site_config_rejects_invalid_values (test_compare_solar.SolarTests.test_site_config_rejects_invalid_values) ... ok
+test_wff_leap_year_outputs_remain_finite_and_ordered (test_compare_solar.SolarTests.test_wff_leap_year_outputs_remain_finite_and_ordered) ... ok
+test_wff_regression (test_compare_solar.SolarTests.test_wff_regression) ... ok
+test_anchor (test_phase.PhaseTests.test_anchor) ... ok
+test_cycle (test_phase.PhaseTests.test_cycle) ... ok
+test_daily_step_across_400_years (test_phase.PhaseTests.test_daily_step_across_400_years) ... ok
+test_models_on_leap_day (test_phase.PhaseTests.test_models_on_leap_day) ... ok
+test_regression_and_crosscheck (test_phase.PhaseTests.test_regression_and_crosscheck) ... ok
+test_winter_polar (test_phase.PhaseTests.test_winter_polar) ... ok
+test_wrong_site (test_phase.PhaseTests.test_wrong_site) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 3.623s
+
+OK

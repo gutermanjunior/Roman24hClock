@@ -144,76 +144,76 @@
                 value="0" />
 
             <PartText x="189" y="7" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XII</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XII</Template></Font></Text>
             </PartText>
             <PartText x="242" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XIII</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XIII</Template></Font></Text>
             </PartText>
             <PartText x="292" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XIV</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XIV</Template></Font></Text>
             </PartText>
             <PartText x="334" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XV</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XV</Template></Font></Text>
             </PartText>
             <PartText x="367" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XVI</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XVI</Template></Font></Text>
             </PartText>
             <PartText x="387" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XVII</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XVII</Template></Font></Text>
             </PartText>
             <PartText x="394" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XVIII</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XVIII</Template></Font></Text>
             </PartText>
             <PartText x="387" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XIX</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XIX</Template></Font></Text>
             </PartText>
             <PartText x="367" y="314" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XX</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XX</Template></Font></Text>
             </PartText>
             <PartText x="334" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XXI</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XXI</Template></Font></Text>
             </PartText>
             <PartText x="292" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XXII</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XXII</Template></Font></Text>
             </PartText>
             <PartText x="242" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XXIII</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XXIII</Template></Font></Text>
             </PartText>
             <PartText x="189" y="417" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XXIV</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XXIV</Template></Font></Text>
             </PartText>
             <PartText x="136" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>I</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>I</Template></Font></Text>
             </PartText>
             <PartText x="86" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>II</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>II</Template></Font></Text>
             </PartText>
             <PartText x="44" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>III</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>III</Template></Font></Text>
             </PartText>
             <PartText x="11" y="315" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>IIII</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>IIII</Template></Font></Text>
             </PartText>
             <PartText x="-9" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>V</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>V</Template></Font></Text>
             </PartText>
             <PartText x="-16" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>VI</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>VI</Template></Font></Text>
             </PartText>
             <PartText x="-9" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>VII</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>VII</Template></Font></Text>
             </PartText>
             <PartText x="11" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>VIII</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>VIII</Template></Font></Text>
             </PartText>
             <PartText x="44" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>IX</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>IX</Template></Font></Text>
             </PartText>
             <PartText x="86" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>X</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>X</Template></Font></Text>
             </PartText>
             <PartText x="136" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
-                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="BOLD"><Template>XI</Template></Font></Text>
+                <Text align="CENTER"><Font color="#FFFFFFFF" family="ludwigon_regular" size="18" weight="NORMAL"><Template>XI</Template></Font></Text>
             </PartText>
 
         </Group>
@@ -237,7 +237,7 @@
             <!-- Sunrise (Facer X=80, Y=180 -> WFF center 113, 253) -->
             <PartText x="58" y="237" width="110" height="32">
                 <Text align="CENTER">
-                    <Font color="#FFFFFFFF" family="SYNC_TO_DEVICE" size="22" weight="BOLD">
+                    <Font color="#FFFFFFFF" family="SYNC_TO_DEVICE" size="22" weight="NORMAL">
                         <Template>%d:%02d<Parameter expression="round(floor(round((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))-(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))*60.0)/60.0))" /><Parameter expression="round((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))-(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))*60.0)%60" /></Template>
                     </Font>
                 </Text>
@@ -246,7 +246,7 @@
             <!-- Sunset (Facer X=240, Y=180 -> WFF center 338, 253) -->
             <PartText x="283" y="237" width="110" height="32">
                 <Text align="CENTER">
-                    <Font color="#FFFFFFFF" family="SYNC_TO_DEVICE" size="22" weight="BOLD">
+                    <Font color="#FFFFFFFF" family="SYNC_TO_DEVICE" size="22" weight="NORMAL">
                         <Template>%d:%02d<Parameter expression="round(floor(round((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))+(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))*60.0)/60.0))" /><Parameter expression="round((12.109477-(0.1645*sin(0.0344284*([DAY_OF_YEAR]-81))-0.1255*cos(0.0172142*([DAY_OF_YEAR]-81))-0.025*sin(0.0172142*([DAY_OF_YEAR]-81)))+(3.819719*acos(clamp((-0.0145386+0.400093*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))/(0.916474*sqrt(1.0-(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3))))*(0.39779*sin(0.0172142*([DAY_OF_YEAR]-81)+0.0334*sin(0.0172142*([DAY_OF_YEAR]-3)))))),-1.0,1.0))))*60.0)%60" /></Template>
                     </Font>
                 </Text>
@@ -283,7 +283,7 @@
                     color="#FFFFFFFF"
                     family="SYNC_TO_DEVICE"
                     size="30"
-                    weight="BOLD">
+                    weight="NORMAL">
                     <Template>%d:%02d<Parameter expression="[HOUR_0_23]" /><Parameter expression="[MINUTE]" /></Template>
                 </Font>
             </Text>
