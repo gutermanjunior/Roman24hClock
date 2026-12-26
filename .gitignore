@@ -12,7 +12,7 @@
 
 # Gradle and build artifacts
 .gradle/
-/build/
+build/
 .externalNativeBuild/
 .cxx/
 
@@ -43,6 +43,9 @@ Desktop.ini
 
 # Ludwigon Personal Use Regular — Ibra Creative Studio
 watchface/src/main/res/font/ludwigon_regular.otf
+# Monotype Times New Roman (proprietary local font)
+watchface/src/main/res/font/times.ttf
+watchface/times-new-roman.zip
 
 # Downloaded font archives and accompanying documentation
 *Font_Family*.zip
