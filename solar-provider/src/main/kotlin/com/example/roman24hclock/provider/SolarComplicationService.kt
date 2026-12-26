@@ -5,11 +5,13 @@ import android.content.Intent
 import android.util.Log
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationType
+import androidx.wear.watchface.complications.data.LongTextComplicationData
 import androidx.wear.watchface.complications.data.NoDataComplicationData
 import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
+import com.example.roman24hclock.solar.CoordinateFormatter
 import com.example.roman24hclock.solar.Coordinates
 import com.example.roman24hclock.solar.SolarCalculator
 import com.example.roman24hclock.solar.SolarState
@@ -30,14 +32,41 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
     private var cachedState: SolarState? = null
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData {
-        Log.d(TAG, "onComplicationRequest for instanceId=${request.complicationInstanceId}")
+        Log.d(TAG, "onComplicationRequest for instanceId=${request.complicationInstanceId}, type=${request.complicationType}")
 
-        if (!locationRepository.hasLocationPermission()) {
+        val hasPermission = locationRepository.hasLocationPermission()
+        val coordinates = if (hasPermission) locationRepository.getLocation() else null
+
+        if (request.complicationType == ComplicationType.LONG_TEXT) {
+            if (!hasPermission || coordinates == null) {
+                Log.w(TAG, "type=LONG_TEXT, status=UNAVAILABLE (no permission or no valid coordinates)")
+                return NoDataComplicationData() // Silent blank for LONG_TEXT when unavailable
+            }
+
+            val formatted = CoordinateFormatter.format(coordinates)
+            Log.d(TAG, "type=LONG_TEXT, status=OK")
+            val tapIntent = PendingIntent.getActivity(
+                this,
+                0,
+                Intent(this, PermissionActivity::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            return LongTextComplicationData.Builder(
+                text = PlainComplicationText.Builder(formatted.longitudeText).build(),
+                contentDescription = PlainComplicationText.Builder("Geographic Coordinates").build()
+            )
+                .setTitle(PlainComplicationText.Builder(formatted.latitudeText).build())
+                .setTapAction(tapIntent)
+                .build()
+        }
+
+        // RANGED_VALUE flow
+        if (!hasPermission) {
             Log.w(TAG, "Location permission not granted, returning PERMISSION_DENIED complication")
             return buildUnavailableData(SolarUnavailableReason.PERMISSION_DENIED)
         }
 
-        val coordinates = locationRepository.getLocation()
         if (coordinates == null) {
             Log.w(TAG, "Location repository returned null coordinates, returning LOCATION_UNAVAILABLE complication")
             return buildUnavailableData(SolarUnavailableReason.LOCATION_UNAVAILABLE)
@@ -63,11 +92,22 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
+        val spCoords = Coordinates(-23.584001, -46.642150) // Fixed São Paulo coordinates ONLY for preview data
+
+        if (type == ComplicationType.LONG_TEXT) {
+            val formatted = CoordinateFormatter.format(spCoords)
+            return LongTextComplicationData.Builder(
+                text = PlainComplicationText.Builder(formatted.longitudeText).build(),
+                contentDescription = PlainComplicationText.Builder("Geographic Coordinates").build()
+            )
+                .setTitle(PlainComplicationText.Builder(formatted.latitudeText).build())
+                .build()
+        }
+
         if (type != ComplicationType.RANGED_VALUE) {
             return null
         }
-        // Fixed São Paulo coordinates ONLY for preview data
-        val spCoords = Coordinates(-23.584001, -46.642150)
+
         val previewDate = LocalDate.of(2026, 12, 25)
         val state = SolarCalculator.calculate(spCoords, previewDate, ZoneId.of("America/Sao_Paulo"))
         return mapSolarStateToComplicationData(state)

@@ -3,9 +3,9 @@
     File: watchface.xml
     Version: WFF v1 — Faithful port of Facer Roman 24h Clock
     Provider: SolarComplicationService (com.example.roman24hclock.provider)
-    Features: FEAT-4A Color Palettes ([CONFIGURATION.themeColor.X]) + Solar Slot Shielding (REN-01)
+    Features: FEAT-4A Color Palettes, FEAT-4G Geographic Coordinates
     Active: Solar complication slot + 24 Roman numerals (IIII) + orbiting digital time
-            + floating hour/minute hands + accent second hand
+            + floating hour/minute hands + accent second hand + central coordinates
     Ambient (AOD): Dimmed floating hour/minute hands + dimmed orbiting digital time
 -->
 
@@ -43,13 +43,17 @@
                 displayName="palette_terracotta_desert"
                 colors="#FFA05A42 #FF1A0A05 #FFFDF2E9 #FFFF8A65" />
         </ColorConfiguration>
+        <BooleanConfiguration
+            id="showCoordinates"
+            displayName="show_coordinates_label"
+            defaultValue="TRUE" />
     </UserConfigurations>
 
     <Scene backgroundColor="#FF000000">
 
         <!-- ============================================================ -->
         <!-- 01. Solar Engine Complication Slot (Full-screen 450x450)     -->
-        <!--     REN-01: Shielded with isCustomizable="FALSE"            -->
+        <!--     REN-01: Shielded with isCustomizable="FALSE"             -->
         <!-- ============================================================ -->
 
         <ComplicationSlot
@@ -260,6 +264,105 @@
                         </Text>
                     </PartText>
                 </Group>
+            </Complication>
+
+        </ComplicationSlot>
+
+        <!-- ============================================================ -->
+        <!-- 01B. Geographic Coordinates Complication Slot (FEAT-4G)      -->
+        <!-- ============================================================ -->
+
+        <ComplicationSlot
+            slotId="2"
+            x="155"
+            y="118"
+            width="140"
+            height="44"
+            supportedTypes="LONG_TEXT EMPTY"
+            isCustomizable="FALSE">
+
+            <BoundingBox
+                x="0"
+                y="0"
+                width="140"
+                height="44" />
+
+            <DefaultProviderPolicy
+                primaryProvider="com.example.roman24hclock.provider/com.example.roman24hclock.provider.SolarComplicationService"
+                primaryProviderType="LONG_TEXT"
+                defaultSystemProvider="EMPTY"
+                defaultSystemProviderType="EMPTY" />
+
+            <!-- LONG_TEXT representation -->
+            <Complication type="LONG_TEXT">
+                <Group
+                    name="coordinates_container"
+                    x="0"
+                    y="0"
+                    width="140"
+                    height="44">
+
+                    <Variant
+                        mode="AMBIENT"
+                        target="alpha"
+                        value="0" />
+
+                    <BooleanConfiguration id="showCoordinates">
+                        <BooleanOption id="TRUE">
+                            <Group
+                                name="coordinates_layer"
+                                x="0"
+                                y="0"
+                                width="140"
+                                height="44"
+                                alpha="242">
+
+                                <!-- Latitude (above center) -->
+                                <PartText
+                                    x="0"
+                                    y="0"
+                                    width="140"
+                                    height="24">
+                                    <Text align="CENTER">
+                                        <Font
+                                            color="[CONFIGURATION.themeColor.2]"
+                                            family="SYNC_TO_DEVICE"
+                                            size="16">
+                                            <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+                                        </Font>
+                                    </Text>
+                                </PartText>
+
+                                <!-- Longitude (below center) -->
+                                <PartText
+                                    x="0"
+                                    y="20"
+                                    width="140"
+                                    height="24">
+                                    <Text align="CENTER">
+                                        <Font
+                                            color="[CONFIGURATION.themeColor.2]"
+                                            family="SYNC_TO_DEVICE"
+                                            size="16">
+                                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                        </Font>
+                                    </Text>
+                                </PartText>
+
+                            </Group>
+                        </BooleanOption>
+                    </BooleanConfiguration>
+                </Group>
+            </Complication>
+
+            <!-- EMPTY representation (Silent blank) -->
+            <Complication type="EMPTY">
+                <Group
+                    name="coordinates_empty"
+                    x="0"
+                    y="0"
+                    width="140"
+                    height="44" />
             </Complication>
 
         </ComplicationSlot>
