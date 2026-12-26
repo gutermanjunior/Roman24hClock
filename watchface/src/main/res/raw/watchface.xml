@@ -3,8 +3,9 @@
     File: watchface.xml
     Version: WFF v1 — Faithful port of Facer Roman 24h Clock
     Provider: SolarComplicationService (com.example.roman24hclock.provider)
+    Features: FEAT-4A Color Palettes ([CONFIGURATION.themeColor.X]) + Solar Slot Shielding (REN-01)
     Active: Solar complication slot + 24 Roman numerals (IIII) + orbiting digital time
-            + floating hour/minute hands + red second hand
+            + floating hour/minute hands + accent second hand
     Ambient (AOD): Dimmed floating hour/minute hands + dimmed orbiting digital time
 -->
 
@@ -16,10 +17,39 @@
         key="CLOCK_TYPE"
         value="ANALOG" />
 
+    <UserConfigurations>
+        <ColorConfiguration
+            id="themeColor"
+            displayName="color_palette_label"
+            defaultValue="classic_mono">
+            <ColorOption
+                id="classic_mono"
+                displayName="palette_classic_mono"
+                colors="#FF868686 #FF000000 #FFFFFFFF #FFE53935" />
+            <ColorOption
+                id="solar_gold"
+                displayName="palette_solar_gold"
+                colors="#FFC87D2A #FF1A0D00 #FFFFF8E7 #FFFFB300" />
+            <ColorOption
+                id="twilight_blue"
+                displayName="palette_twilight_blue"
+                colors="#FF2B4C7E #FF0A1128 #FFE0F2FE #FF60A5FA" />
+            <ColorOption
+                id="emerald_forest"
+                displayName="palette_emerald_forest"
+                colors="#FF3B6E57 #FF0D1F17 #FFE8F5E9 #FF6EE7B7" />
+            <ColorOption
+                id="terracotta_desert"
+                displayName="palette_terracotta_desert"
+                colors="#FFA05A42 #FF1A0A05 #FFFDF2E9 #FFFF8A65" />
+        </ColorConfiguration>
+    </UserConfigurations>
+
     <Scene backgroundColor="#FF000000">
 
         <!-- ============================================================ -->
         <!-- 01. Solar Engine Complication Slot (Full-screen 450x450)     -->
+        <!--     REN-01: Shielded with isCustomizable="FALSE"            -->
         <!-- ============================================================ -->
 
         <ComplicationSlot
@@ -29,7 +59,7 @@
             width="450"
             height="450"
             supportedTypes="RANGED_VALUE EMPTY"
-            isCustomizable="TRUE">
+            isCustomizable="FALSE">
 
             <BoundingBox
                 x="0"
@@ -58,7 +88,7 @@
                         target="alpha"
                         value="0" />
 
-                    <!-- Daytime gray disc (r = 140, diameter = 280) -->
+                    <!-- Daytime disc (index 0) & Nighttime wedge arc (index 1) -->
                     <PartDraw
                         name="solar_disc"
                         x="0"
@@ -70,7 +100,7 @@
                             y="85"
                             width="280"
                             height="280">
-                            <Fill color="#FF868686" />
+                            <Fill color="[CONFIGURATION.themeColor.0]" />
                         </Ellipse>
                         <Arc
                             centerX="225"
@@ -86,12 +116,12 @@
                                 target="endAngle"
                                 value="[COMPLICATION.RANGED_VALUE_MAX]" />
                             <Stroke
-                                color="#FF000000"
+                                color="[CONFIGURATION.themeColor.1]"
                                 thickness="142" />
                         </Arc>
                     </PartDraw>
 
-                    <!-- Terminator rays (hidden in polar day/night) -->
+                    <!-- Terminator rays (index 2) (hidden in polar day/night) -->
                     <Group
                         name="terminator_rays"
                         x="0"
@@ -120,7 +150,7 @@
                                 endX="225"
                                 endY="0">
                                 <Stroke
-                                    color="#FF9E9E9E"
+                                    color="[CONFIGURATION.themeColor.2]"
                                     thickness="1.5" />
                             </Line>
                         </PartDraw>
@@ -143,13 +173,13 @@
                                 endX="225"
                                 endY="0">
                                 <Stroke
-                                    color="#FF9E9E9E"
+                                    color="[CONFIGURATION.themeColor.2]"
                                     thickness="1.5" />
                             </Line>
                         </PartDraw>
                     </Group>
 
-                    <!-- Sunrise (left) -->
+                    <!-- Sunrise text (left) (index 2) -->
                     <PartText
                         x="58"
                         y="237"
@@ -157,7 +187,7 @@
                         height="32">
                         <Text>
                             <Font
-                                color="#FFFFFFFF"
+                                color="[CONFIGURATION.themeColor.2]"
                                 family="SYNC_TO_DEVICE"
                                 size="22">
                                 <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
@@ -165,7 +195,7 @@
                         </Text>
                     </PartText>
 
-                    <!-- Sunset (right) -->
+                    <!-- Sunset text (right) (index 2) -->
                     <PartText
                         x="283"
                         y="237"
@@ -173,7 +203,7 @@
                         height="32">
                         <Text>
                             <Font
-                                color="#FFFFFFFF"
+                                color="[CONFIGURATION.themeColor.2]"
                                 family="SYNC_TO_DEVICE"
                                 size="22">
                                 <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
@@ -235,7 +265,7 @@
         </ComplicationSlot>
 
         <!-- ============================================================ -->
-        <!-- 02. All 24 Roman Numerals (XII at top, IIII at 4)            -->
+        <!-- 02. All 24 Roman Numerals (XII at top, IIII at 4) (index 2)  -->
         <!-- ============================================================ -->
 
         <Group
@@ -251,83 +281,82 @@
                 value="0" />
 
             <PartText x="189" y="7" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XII</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XII</Template></Font></Text>
             </PartText>
             <PartText x="242" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XIII</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XIII</Template></Font></Text>
             </PartText>
             <PartText x="292" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XIV</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XIV</Template></Font></Text>
             </PartText>
             <PartText x="334" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XV</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XV</Template></Font></Text>
             </PartText>
             <PartText x="367" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XVI</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XVI</Template></Font></Text>
             </PartText>
             <PartText x="387" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XVII</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XVII</Template></Font></Text>
             </PartText>
             <PartText x="394" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XVIII</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XVIII</Template></Font></Text>
             </PartText>
             <PartText x="387" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XIX</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XIX</Template></Font></Text>
             </PartText>
             <PartText x="367" y="314" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XX</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XX</Template></Font></Text>
             </PartText>
             <PartText x="334" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XXI</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XXI</Template></Font></Text>
             </PartText>
             <PartText x="292" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XXII</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XXII</Template></Font></Text>
             </PartText>
             <PartText x="242" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XXIII</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XXIII</Template></Font></Text>
             </PartText>
             <PartText x="189" y="417" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XXIIII</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XXIIII</Template></Font></Text>
             </PartText>
             <PartText x="136" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>I</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>I</Template></Font></Text>
             </PartText>
             <PartText x="86" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>II</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>II</Template></Font></Text>
             </PartText>
             <PartText x="44" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>III</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>III</Template></Font></Text>
             </PartText>
             <PartText x="11" y="315" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>IIII</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>IIII</Template></Font></Text>
             </PartText>
             <PartText x="-9" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>V</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>V</Template></Font></Text>
             </PartText>
             <PartText x="-16" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>VI</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>VI</Template></Font></Text>
             </PartText>
             <PartText x="-9" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>VII</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>VII</Template></Font></Text>
             </PartText>
             <PartText x="11" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>VIII</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>VIII</Template></Font></Text>
             </PartText>
             <PartText x="44" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>IX</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>IX</Template></Font></Text>
             </PartText>
             <PartText x="86" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>X</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>X</Template></Font></Text>
             </PartText>
             <PartText x="136" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
-                <Text><Font color="#FFFFFFFF" family="times" size="18"><Template>XI</Template></Font></Text>
+                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XI</Template></Font></Text>
             </PartText>
 
         </Group>
 
         <!-- ============================================================ -->
-        <!-- 03. Orbiting 24h Digital Time (Active + Ambient)             -->
-        <!--     Facer: (160 + 15*sin(m), 260 + 15*cos(m)), size 21       -->
+        <!-- 03. Orbiting 24h Digital Time (Active + Ambient) (index 2)   -->
         <!-- ============================================================ -->
 
         <PartText
@@ -351,7 +380,7 @@
 
             <Text>
                 <Font
-                    color="#FFFFFFFF"
+                    color="[CONFIGURATION.themeColor.2]"
                     family="SYNC_TO_DEVICE"
                     size="30">
                     <Template>%d:%02d<Parameter expression="[HOUR_0_23]" /><Parameter expression="[MINUTE]" /></Template>
@@ -361,7 +390,7 @@
         </PartText>
 
         <!-- ============================================================ -->
-        <!-- 04. Floating 24-Hour Hand (Active + Ambient)                 -->
+        <!-- 04. Floating 24-Hour Hand (Active + Ambient) (index 2)       -->
         <!-- ============================================================ -->
 
         <PartDraw
@@ -388,7 +417,7 @@
                 y="141"
                 width="12"
                 height="12">
-                <Fill color="#FFFFFFFF" />
+                <Fill color="[CONFIGURATION.themeColor.2]" />
             </Ellipse>
 
             <!-- Hollow blade body (r = 84..146) -->
@@ -401,7 +430,7 @@
                 cornerRadiusY="4">
                 <Fill color="#FF383838" />
                 <Stroke
-                    color="#FFFFFFFF"
+                    color="[CONFIGURATION.themeColor.2]"
                     thickness="2.5" />
             </RoundRectangle>
 
@@ -412,14 +441,14 @@
                 endX="225"
                 endY="69">
                 <Stroke
-                    color="#FFFFFFFF"
+                    color="[CONFIGURATION.themeColor.2]"
                     thickness="2.5" />
             </Line>
 
         </PartDraw>
 
         <!-- ============================================================ -->
-        <!-- 05. Floating 60-Minute Hand (Active + Ambient)               -->
+        <!-- 05. Floating 60-Minute Hand (Active + Ambient) (index 2)     -->
         <!-- ============================================================ -->
 
         <PartDraw
@@ -446,10 +475,10 @@
                 y="140"
                 width="10"
                 height="10">
-                <Fill color="#FFFFFFFF" />
+                <Fill color="[CONFIGURATION.themeColor.2]" />
             </Ellipse>
 
-            <!-- Skeletonized white ladder blade (r = 85..184) -->
+            <!-- Skeletonized blade (r = 85..184) -->
             <RoundRectangle
                 x="219"
                 y="41"
@@ -457,7 +486,7 @@
                 height="99"
                 cornerRadiusX="3"
                 cornerRadiusY="3">
-                <Fill color="#FFFFFFFF" />
+                <Fill color="[CONFIGURATION.themeColor.2]" />
             </RoundRectangle>
 
             <!-- Cutout windows -->
@@ -477,7 +506,7 @@
         </PartDraw>
 
         <!-- ============================================================ -->
-        <!-- 06. Red Second Hand (Active only)                            -->
+        <!-- 06. Second Hand (Active only) (index 3)                      -->
         <!-- ============================================================ -->
 
         <PartDraw
@@ -506,7 +535,7 @@
                 height="95"
                 cornerRadiusX="2"
                 cornerRadiusY="2">
-                <Fill color="#FFB30000" />
+                <Fill color="[CONFIGURATION.themeColor.3]" />
             </RoundRectangle>
 
             <!-- Mid-shaft (r = 0..110) -->
@@ -517,7 +546,7 @@
                 height="110"
                 cornerRadiusX="2"
                 cornerRadiusY="2">
-                <Fill color="#FFB30000" />
+                <Fill color="[CONFIGURATION.themeColor.3]" />
             </RoundRectangle>
 
             <!-- Fine needle tip (r = 105..204) -->
@@ -528,7 +557,7 @@
                 height="96"
                 cornerRadiusX="2"
                 cornerRadiusY="2">
-                <Fill color="#FFB30000" />
+                <Fill color="[CONFIGURATION.themeColor.3]" />
             </RoundRectangle>
 
             <!-- Center pivot dot -->

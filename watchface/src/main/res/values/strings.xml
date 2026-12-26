@@ -1,4 +1,10 @@
 <resources>
     <string name="watch_face_name">Roman24hClock</string>
     <string name="greeting">Hello, world!</string>
+    <string name="color_palette_label">Paleta de cores</string>
+    <string name="palette_classic_mono">Clássico</string>
+    <string name="palette_solar_gold">Ouro Solar</string>
+    <string name="palette_twilight_blue">Azul Crepúsculo</string>
+    <string name="palette_emerald_forest">Verde Esmeralda</string>
+    <string name="palette_terracotta_desert">Terracota</string>
 </resources>
