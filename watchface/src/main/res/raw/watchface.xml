@@ -16,6 +16,9 @@
     <Metadata
         key="CLOCK_TYPE"
         value="ANALOG" />
+    <Metadata
+        key="PREVIEW_TIME"
+        value="10:10:00" />
 
     <UserConfigurations>
         <ColorConfiguration
@@ -274,7 +277,11 @@
 
             </Complication>
 
-            <!-- EMPTY representation -->
+            <!--
+                EMPTY fallback: visualização solar estática de referência (06:00–18:00).
+                Usada antes da primeira resposta RANGED_VALUE do SolarComplicationService
+                e na prévia ao vivo do sistema. Não representa nascer/pôr do Sol reais.
+            -->
             <Complication type="EMPTY">
                 <Group
                     name="empty_layer"
@@ -282,18 +289,132 @@
                     y="0"
                     width="450"
                     height="450">
+
+                    <!-- O fallback não consome pixels no modo Ambient (AOD). -->
+                    <Variant
+                        mode="AMBIENT"
+                        target="alpha"
+                        value="0" />
+
+                    <!-- Disco diurno de referência: mesma geometria e paleta do modo ativo. -->
+                    <PartDraw
+                        name="empty_day_disc"
+                        x="0"
+                        y="0"
+                        width="450"
+                        height="450">
+                        <Ellipse
+                            x="85"
+                            y="85"
+                            width="280"
+                            height="280">
+                            <Fill color="[CONFIGURATION.themeColor.0]" />
+                        </Ellipse>
+                    </PartDraw>
+
+                    <!-- Cunha noturna: preto AMOLED por padrão; cor opcional via tintedNight. -->
+                    <BooleanConfiguration id="tintedNight">
+                        <BooleanOption id="FALSE">
+                            <PartDraw
+                                name="empty_night_black"
+                                x="0"
+                                y="0"
+                                width="450"
+                                height="450">
+                                <Arc
+                                    centerX="225"
+                                    centerY="225"
+                                    width="142"
+                                    height="142"
+                                    startAngle="90"
+                                    endAngle="270">
+                                    <Stroke color="#FF000000" thickness="142" />
+                                </Arc>
+                            </PartDraw>
+                        </BooleanOption>
+                        <BooleanOption id="TRUE">
+                            <PartDraw
+                                name="empty_night_tinted"
+                                x="0"
+                                y="0"
+                                width="450"
+                                height="450">
+                                <Arc
+                                    centerX="225"
+                                    centerY="225"
+                                    width="142"
+                                    height="142"
+                                    startAngle="90"
+                                    endAngle="270">
+                                    <Stroke
+                                        color="[CONFIGURATION.themeColor.1]"
+                                        thickness="142" />
+                                </Arc>
+                            </PartDraw>
+                        </BooleanOption>
+                    </BooleanConfiguration>
+
+                    <!-- Raios de referência do terminador: 06:00 à esquerda e 18:00 à direita. -->
+                    <Group
+                        name="empty_terminator_rays"
+                        x="0"
+                        y="0"
+                        width="450"
+                        height="450">
+
+                        <!-- Nascer do Sol: 270° = VI = lado esquerdo. -->
+                        <PartDraw
+                            name="empty_sunrise_ray"
+                            x="0"
+                            y="0"
+                            width="450"
+                            height="450"
+                            pivotX="0.5"
+                            pivotY="0.5"
+                            angle="270">
+                            <Line
+                                startX="225"
+                                startY="225"
+                                endX="225"
+                                endY="0">
+                                <Stroke
+                                    color="[CONFIGURATION.themeColor.2]"
+                                    thickness="1.5" />
+                            </Line>
+                        </PartDraw>
+
+                        <!-- Pôr do Sol: 90° = XVIII = lado direito. -->
+                        <PartDraw
+                            name="empty_sunset_ray"
+                            x="0"
+                            y="0"
+                            width="450"
+                            height="450"
+                            pivotX="0.5"
+                            pivotY="0.5"
+                            angle="90">
+                            <Line
+                                startX="225"
+                                startY="225"
+                                endX="225"
+                                endY="0">
+                                <Stroke
+                                    color="[CONFIGURATION.themeColor.2]"
+                                    thickness="1.5" />
+                            </Line>
+                        </PartDraw>
+                    </Group>
+
+                    <!-- Horários indisponíveis até o provedor fornecer dados reais. -->
                     <PartText
                         x="58"
                         y="237"
                         width="110"
-                        height="32">
-                        <Variant
-                            mode="AMBIENT"
-                            target="alpha"
-                            value="0" />
+                        height="32"
+                        alpha="150">
                         <Text>
                             <Font
-                                color="#FF666666"
+                                color="[CONFIGURATION.themeColor.2]"
                                 family="SYNC_TO_DEVICE"
                                 size="20">
                                 <Template>--:--</Template>
@@ -304,14 +425,11 @@
                         x="283"
                         y="237"
                         width="110"
-                        height="32">
-                        <Variant
-                            mode="AMBIENT"
-                            target="alpha"
-                            value="0" />
+                        height="32"
+                        alpha="150">
                         <Text>
                             <Font
-                                color="#FF666666"
+                                color="[CONFIGURATION.themeColor.2]"
                                 family="SYNC_TO_DEVICE"
                                 size="20">
                                 <Template>--:--</Template>
@@ -427,7 +545,7 @@
                 <!-- tintColor="[CONFIGURATION.themeColor.2]" removido para preservar o brilho metálico do PNG -->
                 <PartImage
                     name="brand_logo"
-                    x="152"
+                    x="135"
                     y="267"
                     width="148"
                     height="52"
@@ -702,27 +820,27 @@
                     height="44">
 
                     <Transform
-                target="x"
-                value="150.0+21.1*sin(rad([MINUTE_SECOND]*6.0))" />
-            <Transform
-                target="y"
-                value="343.0+21.1*cos(rad([MINUTE_SECOND]*6.0))" />
+                        target="x"
+                        value="150.0+21.1*sin(rad([MINUTE_SECOND]*6.0))" />
+                    <Transform
+                        target="y"
+                        value="343.0+21.1*cos(rad([MINUTE_SECOND]*6.0))" />
 
-            <Variant
-                mode="AMBIENT"
-                target="alpha"
-                value="128" />
+                    <Variant
+                        mode="AMBIENT"
+                        target="alpha"
+                        value="128" />
 
-            <Text>
-                <Font
-                    color="[CONFIGURATION.themeColor.2]"
-                    family="SYNC_TO_DEVICE"
-                    size="30">
-                    <Template>%d:%02d<Parameter expression="[HOUR_0_23]" /><Parameter expression="[MINUTE]" /></Template>
-                </Font>
-            </Text>
+                    <Text>
+                        <Font
+                            color="[CONFIGURATION.themeColor.2]"
+                            family="SYNC_TO_DEVICE"
+                            size="30">
+                            <Template>%d:%02d<Parameter expression="[HOUR_0_23]" /><Parameter expression="[MINUTE]" /></Template>
+                        </Font>
+                    </Text>
 
-        </PartText>
+                </PartText>
             </BooleanOption>
         </BooleanConfiguration>
 
