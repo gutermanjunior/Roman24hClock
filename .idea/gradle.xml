@@ -9,6 +9,8 @@
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/solar-engine" />
+            <option value="$PROJECT_DIR$/solar-provider" />
             <option value="$PROJECT_DIR$/watchface" />
           </set>
         </option>
