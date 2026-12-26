@@ -8,4 +8,11 @@
     <string name="palette_emerald_forest">Verde Esmeralda</string>
     <string name="palette_terracotta_desert">Terracota</string>
     <string name="show_coordinates_label">Coordenadas</string>
+    <string name="dial_font_label">Fonte</string>
+    <string name="font_classic_serif">Clássica</string>
+    <string name="font_roman_lapidary">Romana</string>
+    <string name="font_modern_sans">Moderna</string>
+    <string name="show_logo_label">Logo</string>
+    <string name="show_digital_clock_label">Hora digital</string>
+    <string name="tinted_night_label">Noite colorida</string>
 </resources>

@@ -25,28 +25,45 @@
             <ColorOption
                 id="classic_mono"
                 displayName="palette_classic_mono"
-                colors="#FF868686 #FF000000 #FFFFFFFF #FFE53935" />
+                colors="#FF868686 #FF1F1F1F #FFFFFFFF #FFE53935" />
             <ColorOption
                 id="solar_gold"
                 displayName="palette_solar_gold"
-                colors="#FFC87D2A #FF1A0D00 #FFFFF8E7 #FFFFB300" />
+                colors="#FFC87D2A #FF331B06 #FFFFF8E7 #FFFFB300" />
             <ColorOption
                 id="twilight_blue"
                 displayName="palette_twilight_blue"
-                colors="#FF2B4C7E #FF0A1128 #FFE0F2FE #FF60A5FA" />
+                colors="#FF2B4C7E #FF101F42 #FFE0F2FE #FF60A5FA" />
             <ColorOption
                 id="emerald_forest"
                 displayName="palette_emerald_forest"
-                colors="#FF3B6E57 #FF0D1F17 #FFE8F5E9 #FF6EE7B7" />
+                colors="#FF3B6E57 #FF132E22 #FFE8F5E9 #FF6EE7B7" />
             <ColorOption
                 id="terracotta_desert"
                 displayName="palette_terracotta_desert"
-                colors="#FFA05A42 #FF1A0A05 #FFFDF2E9 #FFFF8A65" />
+                colors="#FFA05A42 #FF33180F #FFFDF2E9 #FFFF8A65" />
         </ColorConfiguration>
         <BooleanConfiguration
             id="showCoordinates"
             displayName="show_coordinates_label"
             defaultValue="TRUE" />
+        <BooleanConfiguration
+            id="showLogo"
+            displayName="show_logo_label"
+            defaultValue="TRUE" />
+        <BooleanConfiguration
+            id="showDigitalClock"
+            displayName="show_digital_clock_label"
+            defaultValue="TRUE" />
+        <BooleanConfiguration
+            id="tintedNight"
+            displayName="tinted_night_label"
+            defaultValue="FALSE" />
+        <ListConfiguration defaultValue="classic_serif" displayName="dial_font_label" id="dialFont">
+            <ListOption displayName="font_classic_serif" id="classic_serif"/>
+            <ListOption displayName="font_roman_lapidary" id="roman_lapidary"/>
+            <ListOption displayName="font_modern_sans" id="modern_sans"/>
+        </ListConfiguration>
     </UserConfigurations>
 
     <Scene backgroundColor="#FF000000">
@@ -94,7 +111,7 @@
 
                     <!-- Daytime disc (index 0) & Nighttime wedge arc (index 1) -->
                     <PartDraw
-                        name="solar_disc"
+                        name="solar_day_disc"
                         x="0"
                         y="0"
                         width="450"
@@ -106,24 +123,62 @@
                             height="280">
                             <Fill color="[CONFIGURATION.themeColor.0]" />
                         </Ellipse>
-                        <Arc
-                            centerX="225"
-                            centerY="225"
-                            width="142"
-                            height="142"
-                            startAngle="90"
-                            endAngle="270">
-                            <Transform
-                                target="startAngle"
-                                value="[COMPLICATION.RANGED_VALUE_MIN]" />
-                            <Transform
-                                target="endAngle"
-                                value="[COMPLICATION.RANGED_VALUE_MAX]" />
-                            <Stroke
-                                color="[CONFIGURATION.themeColor.1]"
-                                thickness="142" />
-                        </Arc>
                     </PartDraw>
+
+                    <BooleanConfiguration id="tintedNight">
+                        <BooleanOption id="FALSE">
+                            <PartDraw
+                                name="solar_night_black"
+                                x="0"
+                                y="0"
+                                width="450"
+                                height="450">
+                                <Arc
+                                    centerX="225"
+                                    centerY="225"
+                                    width="142"
+                                    height="142"
+                                    startAngle="90"
+                                    endAngle="270">
+                                    <Transform
+                                        target="startAngle"
+                                        value="[COMPLICATION.RANGED_VALUE_MIN]" />
+                                    <Transform
+                                        target="endAngle"
+                                        value="[COMPLICATION.RANGED_VALUE_MAX]" />
+                                    <Stroke
+                                        color="#FF000000"
+                                        thickness="142" />
+                                </Arc>
+                            </PartDraw>
+                        </BooleanOption>
+                        <BooleanOption id="TRUE">
+                            <PartDraw
+                                name="solar_night_tinted"
+                                x="0"
+                                y="0"
+                                width="450"
+                                height="450">
+                                <Arc
+                                    centerX="225"
+                                    centerY="225"
+                                    width="142"
+                                    height="142"
+                                    startAngle="90"
+                                    endAngle="270">
+                                    <Transform
+                                        target="startAngle"
+                                        value="[COMPLICATION.RANGED_VALUE_MIN]" />
+                                    <Transform
+                                        target="endAngle"
+                                        value="[COMPLICATION.RANGED_VALUE_MAX]" />
+                                    <Stroke
+                                        color="[CONFIGURATION.themeColor.1]"
+                                        thickness="142" />
+                                </Arc>
+                            </PartDraw>
+                        </BooleanOption>
+                    </BooleanConfiguration>
 
                     <!-- Terminator rays (index 2) (hidden in polar day/night) -->
                     <Group
@@ -367,6 +422,22 @@
 
         </ComplicationSlot>
 
+        <BooleanConfiguration id="showLogo">
+            <BooleanOption id="TRUE">
+                <!-- tintColor="[CONFIGURATION.themeColor.2]" removido para preservar o brilho metálico do PNG -->
+                <PartImage
+                    name="brand_logo"
+                    x="152"
+                    y="267"
+                    width="148"
+                    height="52"
+                    alpha="215">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Image resource="brand_logo" />
+                </PartImage>
+            </BooleanOption>
+        </BooleanConfiguration>
+
         <!-- ============================================================ -->
         <!-- 02. All 24 Roman Numerals (XII at top, IIII at 4) (index 2)  -->
         <!-- ============================================================ -->
@@ -383,78 +454,237 @@
                 target="alpha"
                 value="0" />
 
-            <PartText x="189" y="7" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XII</Template></Font></Text>
-            </PartText>
-            <PartText x="242" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XIII</Template></Font></Text>
-            </PartText>
-            <PartText x="292" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XIV</Template></Font></Text>
-            </PartText>
-            <PartText x="334" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XV</Template></Font></Text>
-            </PartText>
-            <PartText x="367" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XVI</Template></Font></Text>
-            </PartText>
-            <PartText x="387" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XVII</Template></Font></Text>
-            </PartText>
-            <PartText x="394" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XVIII</Template></Font></Text>
-            </PartText>
-            <PartText x="387" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XIX</Template></Font></Text>
-            </PartText>
-            <PartText x="367" y="314" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XX</Template></Font></Text>
-            </PartText>
-            <PartText x="334" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XXI</Template></Font></Text>
-            </PartText>
-            <PartText x="292" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XXII</Template></Font></Text>
-            </PartText>
-            <PartText x="242" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XXIII</Template></Font></Text>
-            </PartText>
-            <PartText x="189" y="417" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XXIIII</Template></Font></Text>
-            </PartText>
-            <PartText x="136" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>I</Template></Font></Text>
-            </PartText>
-            <PartText x="86" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>II</Template></Font></Text>
-            </PartText>
-            <PartText x="44" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>III</Template></Font></Text>
-            </PartText>
-            <PartText x="11" y="315" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>IIII</Template></Font></Text>
-            </PartText>
-            <PartText x="-9" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>V</Template></Font></Text>
-            </PartText>
-            <PartText x="-16" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>VI</Template></Font></Text>
-            </PartText>
-            <PartText x="-9" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>VII</Template></Font></Text>
-            </PartText>
-            <PartText x="11" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>VIII</Template></Font></Text>
-            </PartText>
-            <PartText x="44" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>IX</Template></Font></Text>
-            </PartText>
-            <PartText x="86" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>X</Template></Font></Text>
-            </PartText>
-            <PartText x="136" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
-                <Text><Font color="[CONFIGURATION.themeColor.2]" family="times" size="18"><Template>XI</Template></Font></Text>
-            </PartText>
+            <ListConfiguration id="dialFont">
+                <ListOption id="classic_serif">
+                    <Group name="numerals_classic_serif" x="0" y="0" width="450" height="450">
+                        <PartText x="189" y="7" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="242" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="292" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XIV</Template></Font></Text>
+                        </PartText>
+                        <PartText x="334" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XV</Template></Font></Text>
+                        </PartText>
+                        <PartText x="367" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XVI</Template></Font></Text>
+                        </PartText>
+                        <PartText x="387" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XVII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="394" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XVIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="387" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XIX</Template></Font></Text>
+                        </PartText>
+                        <PartText x="367" y="314" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XX</Template></Font></Text>
+                        </PartText>
+                        <PartText x="334" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XXI</Template></Font></Text>
+                        </PartText>
+                        <PartText x="292" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XXII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="242" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XXIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="189" y="417" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XXIIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="136" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>I</Template></Font></Text>
+                        </PartText>
+                        <PartText x="86" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>II</Template></Font></Text>
+                        </PartText>
+                        <PartText x="44" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>III</Template></Font></Text>
+                        </PartText>
+                        <PartText x="11" y="315" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>IIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="-9" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>V</Template></Font></Text>
+                        </PartText>
+                        <PartText x="-16" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>VI</Template></Font></Text>
+                        </PartText>
+                        <PartText x="-9" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>VII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="11" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>VIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="44" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>IX</Template></Font></Text>
+                        </PartText>
+                        <PartText x="86" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>X</Template></Font></Text>
+                        </PartText>
+                        <PartText x="136" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="classic_serif" size="18"><Template>XI</Template></Font></Text>
+                        </PartText>
+                    </Group>
+                </ListOption>
+                <ListOption id="roman_lapidary">
+                    <Group name="numerals_roman_lapidary" x="0" y="0" width="450" height="450">
+                        <PartText x="189" y="7" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="242" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="292" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XIV</Template></Font></Text>
+                        </PartText>
+                        <PartText x="334" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XV</Template></Font></Text>
+                        </PartText>
+                        <PartText x="367" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XVI</Template></Font></Text>
+                        </PartText>
+                        <PartText x="387" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XVII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="394" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XVIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="387" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XIX</Template></Font></Text>
+                        </PartText>
+                        <PartText x="367" y="314" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XX</Template></Font></Text>
+                        </PartText>
+                        <PartText x="334" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XXI</Template></Font></Text>
+                        </PartText>
+                        <PartText x="292" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XXII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="242" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XXIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="189" y="417" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XXIIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="136" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>I</Template></Font></Text>
+                        </PartText>
+                        <PartText x="86" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>II</Template></Font></Text>
+                        </PartText>
+                        <PartText x="44" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>III</Template></Font></Text>
+                        </PartText>
+                        <PartText x="11" y="315" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>IIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="-9" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>V</Template></Font></Text>
+                        </PartText>
+                        <PartText x="-16" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>VI</Template></Font></Text>
+                        </PartText>
+                        <PartText x="-9" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>VII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="11" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>VIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="44" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>IX</Template></Font></Text>
+                        </PartText>
+                        <PartText x="86" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>X</Template></Font></Text>
+                        </PartText>
+                        <PartText x="136" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="roman_lapidary" size="17"><Template>XI</Template></Font></Text>
+                        </PartText>
+                    </Group>
+                </ListOption>
+                <ListOption id="modern_sans">
+                    <Group name="numerals_modern_sans" x="0" y="0" width="450" height="450">
+                        <PartText x="189" y="7" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="242" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="292" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XIV</Template></Font></Text>
+                        </PartText>
+                        <PartText x="334" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XV</Template></Font></Text>
+                        </PartText>
+                        <PartText x="367" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XVI</Template></Font></Text>
+                        </PartText>
+                        <PartText x="387" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XVII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="394" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XVIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="387" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XIX</Template></Font></Text>
+                        </PartText>
+                        <PartText x="367" y="314" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XX</Template></Font></Text>
+                        </PartText>
+                        <PartText x="334" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XXI</Template></Font></Text>
+                        </PartText>
+                        <PartText x="292" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XXII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="242" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XXIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="189" y="417" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="0">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XXIIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="136" y="410" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="15">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>I</Template></Font></Text>
+                        </PartText>
+                        <PartText x="86" y="390" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="30">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>II</Template></Font></Text>
+                        </PartText>
+                        <PartText x="44" y="357" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="45">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>III</Template></Font></Text>
+                        </PartText>
+                        <PartText x="11" y="315" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="60">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>IIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="-9" y="265" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="75">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>V</Template></Font></Text>
+                        </PartText>
+                        <PartText x="-16" y="212" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="90">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>VI</Template></Font></Text>
+                        </PartText>
+                        <PartText x="-9" y="159" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="285">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>VII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="11" y="109" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="300">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>VIII</Template></Font></Text>
+                        </PartText>
+                        <PartText x="44" y="67" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="315">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>IX</Template></Font></Text>
+                        </PartText>
+                        <PartText x="86" y="34" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="330">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>X</Template></Font></Text>
+                        </PartText>
+                        <PartText x="136" y="14" width="72" height="26" pivotX="0.5" pivotY="0.5" angle="345">
+                            <Text><Font color="[CONFIGURATION.themeColor.2]" family="SYNC_TO_DEVICE" size="16"><Template>XI</Template></Font></Text>
+                        </PartText>
+                    </Group>
+                </ListOption>
+            </ListConfiguration>
+
 
         </Group>
 
@@ -462,14 +692,16 @@
         <!-- 03. Orbiting 24h Digital Time (Active + Ambient) (index 2)   -->
         <!-- ============================================================ -->
 
-        <PartText
-            name="digital_time"
-            x="150"
-            y="343"
-            width="150"
-            height="44">
+        <BooleanConfiguration id="showDigitalClock">
+            <BooleanOption id="TRUE">
+                <PartText
+                    name="digital_time"
+                    x="150"
+                    y="343"
+                    width="150"
+                    height="44">
 
-            <Transform
+                    <Transform
                 target="x"
                 value="150.0+21.1*sin(rad([MINUTE_SECOND]*6.0))" />
             <Transform
@@ -491,6 +723,8 @@
             </Text>
 
         </PartText>
+            </BooleanOption>
+        </BooleanConfiguration>
 
         <!-- ============================================================ -->
         <!-- 04. Floating 24-Hour Hand (Active + Ambient) (index 2)       -->

@@ -45,19 +45,12 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
 
             val formatted = CoordinateFormatter.format(coordinates)
             Log.d(TAG, "type=LONG_TEXT, status=OK")
-            val tapIntent = PendingIntent.getActivity(
-                this,
-                0,
-                Intent(this, PermissionActivity::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
 
             return LongTextComplicationData.Builder(
                 text = PlainComplicationText.Builder(formatted.longitudeText).build(),
                 contentDescription = PlainComplicationText.Builder("Geographic Coordinates").build()
             )
                 .setTitle(PlainComplicationText.Builder(formatted.latitudeText).build())
-                .setTapAction(tapIntent)
                 .build()
         }
 
@@ -120,13 +113,6 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
     }
 
     private fun mapSolarStateToComplicationData(state: SolarState): ComplicationData {
-        val tapIntent = PendingIntent.getActivity(
-            this,
-            0,
-            Intent(this, PermissionActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
         return when (state) {
             is SolarState.Normal -> {
                 val sunriseStr = state.sunrise.toLocalTime().format(timeFormatter)
@@ -143,7 +129,6 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
                 )
                     .setTitle(PlainComplicationText.Builder(sunriseStr).build())
                     .setText(PlainComplicationText.Builder(sunsetStr).build())
-                    .setTapAction(tapIntent)
                     .build()
             }
 
@@ -158,7 +143,6 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
                 )
                     .setTitle(PlainComplicationText.Builder(timeStr).build())
                     .setText(PlainComplicationText.Builder(typeStr).build())
-                    .setTapAction(tapIntent)
                     .build()
             }
 
@@ -171,7 +155,6 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
                 )
                     .setTitle(PlainComplicationText.Builder("--:--").build())
                     .setText(PlainComplicationText.Builder("24h").build())
-                    .setTapAction(tapIntent)
                     .build()
             }
 
@@ -184,7 +167,6 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
                 )
                     .setTitle(PlainComplicationText.Builder("--:--").build())
                     .setText(PlainComplicationText.Builder("0h").build())
-                    .setTapAction(tapIntent)
                     .build()
             }
 
