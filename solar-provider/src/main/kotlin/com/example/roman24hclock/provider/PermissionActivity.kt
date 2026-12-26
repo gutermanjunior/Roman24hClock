@@ -17,7 +17,7 @@ import kotlin.time.Duration.Companion.seconds
 
 class PermissionActivity : Activity() {
 
-    private val locationRepository by lazy { LocationRepository(applicationContext) }
+    private val locationRepository by lazy { LocationRepository.getInstance(applicationContext) }
     private val activityScope = CoroutineScope(Dispatchers.Main + Job())
     private var fetchJob: Job? = null
 
@@ -63,7 +63,7 @@ class PermissionActivity : Activity() {
         fetchJob?.cancel()
         fetchJob = activityScope.launch {
             Log.d(TAG, "Fetching foreground location to populate cache...")
-            withTimeoutOrNull(10.seconds) {
+            withTimeoutOrNull(12.seconds) {
                 locationRepository.getLocation(forceRefresh = true)
             }
             requestComplicationUpdate()

@@ -16,6 +16,7 @@ import com.google.android.gms.location.LastLocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.sync.Mutex
@@ -23,14 +24,16 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import java.util.concurrent.TimeUnit
 
-class LocationRepository(private val context: Context) {
+class LocationRepository private constructor(context: Context) {
+
+    private val applicationContext = context.applicationContext
 
     private val fusedLocationClient: FusedLocationProviderClient by lazy {
-        LocationServices.getFusedLocationProviderClient(context)
+        LocationServices.getFusedLocationProviderClient(applicationContext)
     }
 
     private val sharedPrefs by lazy {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
 
     private val singleFlightMutex = Mutex()
@@ -43,11 +46,11 @@ class LocationRepository(private val context: Context) {
     private var nextAllowedRequestEpochMs = 0L
 
     /**
-     * Retrieves current device coordinates via a low-power cascade with single-flight deduplication:
+     * Retrieves current device coordinates via a low-power cascade with process-wide single-flight deduplication:
      * 1. Permission check
-     * 2. Comfortable cache check (< 2h)
+     * 2. Comfortable cache check (< 2h when forceRefresh=false)
      * 3. Backoff check
-     * 4. Single-flight acquisition (Fused getLastLocation -> LocationManager FUSED_PROVIDER -> Fused getCurrentLocation)
+     * 4. Single-flight acquisition (Active cascade if forceRefresh=true, passive low-power if forceRefresh=false)
      * 5. Fallback to valid saved cache (< 24h)
      *
      * Privacy: Logs NEVER contain raw latitude or longitude coordinates.
@@ -58,7 +61,7 @@ class LocationRepository(private val context: Context) {
             return null
         }
 
-        // Single-flight deduplication: reuse active in-flight request if present
+        // Single-flight deduplication across the process
         var deferredToAwait: Deferred<Coordinates?>? = null
         var isLeader = false
 
@@ -84,6 +87,9 @@ class LocationRepository(private val context: Context) {
             val result = executeLocationCascade(forceRefresh)
             leaderDeferred.complete(result)
             return result
+        } catch (e: CancellationException) {
+            leaderDeferred.cancel(e)
+            throw e
         } catch (e: Throwable) {
             leaderDeferred.completeExceptionally(e)
             throw e
@@ -99,8 +105,81 @@ class LocationRepository(private val context: Context) {
     private suspend fun executeLocationCascade(forceRefresh: Boolean): Coordinates? {
         val now = System.currentTimeMillis()
 
-        // 1. Comfortable cache check (< 2h)
-        if (!forceRefresh) {
+        if (forceRefresh) {
+            Log.d(TAG, "Executing active location cascade (forceRefresh=true)")
+
+            // 1. Active: Fused getCurrentLocation (30s max update age, 6s max duration)
+            val cts = CancellationTokenSource()
+            try {
+                val currentLocReq = CurrentLocationRequest.Builder()
+                    .setPriority(Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+                    .setGranularity(Granularity.GRANULARITY_COARSE)
+                    .setMaxUpdateAgeMillis(TimeUnit.SECONDS.toMillis(30))
+                    .setDurationMillis(6_000L)
+                    .build()
+
+                val currentLocation = fusedLocationClient.getCurrentLocation(currentLocReq, cts.token).await()
+                if (currentLocation != null) {
+                    val coords = tryAcceptAcquisition(currentLocation, "fused_current_active")
+                    if (coords != null) return coords
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "FusedLocationProviderClient.getCurrentLocation (active forceRefresh) failed", e)
+            } finally {
+                cts.cancel()
+            }
+
+            // 2. Active: Native LocationManager.FUSED_PROVIDER
+            try {
+                val locationManager = applicationContext.getSystemService(LocationManager::class.java)
+                val nativeLastLoc = locationManager?.getLastKnownLocation(LocationManager.FUSED_PROVIDER)
+                if (nativeLastLoc != null) {
+                    val coords = tryAcceptAcquisition(nativeLastLoc, "location_manager_fused")
+                    if (coords != null) return coords
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "LocationManager.FUSED_PROVIDER (forceRefresh) failed", e)
+            }
+
+            // 3. Active: Fused getLastLocation (6h max update age)
+            try {
+                val lastLocReq = LastLocationRequest.Builder()
+                    .setGranularity(Granularity.GRANULARITY_COARSE)
+                    .setMaxUpdateAgeMillis(TimeUnit.HOURS.toMillis(6))
+                    .build()
+
+                val lastLocation = fusedLocationClient.getLastLocation(lastLocReq).await()
+                if (lastLocation != null) {
+                    val coords = tryAcceptAcquisition(lastLocation, "fused_last")
+                    if (coords != null) return coords
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "FusedLocationProviderClient.getLastLocation (forceRefresh) failed", e)
+            }
+
+            // All active providers failed -> Update backoff
+            onAcquisitionFailure()
+
+            // 4. Fallback to valid saved cache (< 24h)
+            val saved = getSavedSnapshot()
+            if (saved != null && LocationPolicyEngine.isValid(saved.fixEpochMs, System.currentTimeMillis())) {
+                val ageMin = LocationPolicyEngine.calculateFixAgeMs(saved.fixEpochMs, System.currentTimeMillis()) / 60_000L
+                Log.d(TAG, "Fallback to valid saved cache after active forceRefresh failure: age=${ageMin}min")
+                return saved.coordinates
+            }
+
+            Log.w(TAG, "Active forceRefresh failed and no valid saved cache available (<24h old)")
+            return null
+        } else {
+            Log.d(TAG, "Executing passive location cascade (forceRefresh=false)")
+
+            // 1. Comfortable cache check (< 2h)
             val cachedSnapshot = getSavedSnapshot()
             if (cachedSnapshot != null && LocationPolicyEngine.isComfortable(cachedSnapshot.fixEpochMs, now)) {
                 val ageMin = LocationPolicyEngine.calculateFixAgeMs(cachedSnapshot.fixEpochMs, now) / 60_000L
@@ -108,86 +187,103 @@ class LocationRepository(private val context: Context) {
                 Log.d(TAG, "Comfortable cached location reused: source=${cachedSnapshot.providerSource}, acc=$accStr, age=${ageMin}min")
                 return cachedSnapshot.coordinates
             }
-        }
 
-        // 2. Backoff check
-        if (!forceRefresh && now < nextAllowedRequestEpochMs) {
-            val waitSec = (nextAllowedRequestEpochMs - now) / 1000L
-            Log.d(TAG, "In backoff window (next request allowed in ${waitSec}s). Checking valid saved cache...")
+            // 2. Backoff check
+            if (now < nextAllowedRequestEpochMs) {
+                val waitSec = (nextAllowedRequestEpochMs - now) / 1000L
+                Log.d(TAG, "In backoff window (next request allowed in ${waitSec}s). Checking valid saved cache...")
+                val saved = getSavedSnapshot()
+                if (saved != null && LocationPolicyEngine.isValid(saved.fixEpochMs, now)) {
+                    val ageMin = LocationPolicyEngine.calculateFixAgeMs(saved.fixEpochMs, now) / 60_000L
+                    Log.d(TAG, "Reusing valid saved cache during backoff: age=${ageMin}min")
+                    return saved.coordinates
+                }
+                return null
+            }
+
+            // 3. Play Services getLastLocation
+            try {
+                val lastLocReq = LastLocationRequest.Builder()
+                    .setGranularity(Granularity.GRANULARITY_COARSE)
+                    .setMaxUpdateAgeMillis(TimeUnit.HOURS.toMillis(6))
+                    .build()
+
+                val lastLocation = fusedLocationClient.getLastLocation(lastLocReq).await()
+                if (lastLocation != null) {
+                    val coords = tryAcceptAcquisition(lastLocation, "fused_last")
+                    if (coords != null) return coords
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "FusedLocationProviderClient.getLastLocation failed", e)
+            }
+
+            // 4. Native LocationManager.FUSED_PROVIDER
+            try {
+                val locationManager = applicationContext.getSystemService(LocationManager::class.java)
+                val nativeLastLoc = locationManager?.getLastKnownLocation(LocationManager.FUSED_PROVIDER)
+                if (nativeLastLoc != null) {
+                    val coords = tryAcceptAcquisition(nativeLastLoc, "location_manager_fused")
+                    if (coords != null) return coords
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "LocationManager.FUSED_PROVIDER getLastKnownLocation failed", e)
+            }
+
+            // 5. Play Services getCurrentLocation (LOW_POWER, COARSE, max 6s duration)
+            val cts = CancellationTokenSource()
+            try {
+                val currentLocReq = CurrentLocationRequest.Builder()
+                    .setPriority(Priority.PRIORITY_LOW_POWER)
+                    .setGranularity(Granularity.GRANULARITY_COARSE)
+                    .setMaxUpdateAgeMillis(TimeUnit.HOURS.toMillis(2))
+                    .setDurationMillis(6_000L)
+                    .build()
+
+                val currentLocation = fusedLocationClient.getCurrentLocation(currentLocReq, cts.token).await()
+                if (currentLocation != null) {
+                    val coords = tryAcceptAcquisition(currentLocation, "fused_current_passive")
+                    if (coords != null) return coords
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "FusedLocationProviderClient.getCurrentLocation failed", e)
+            } finally {
+                cts.cancel()
+            }
+
+            // Passive cascade failed -> Update backoff
+            onAcquisitionFailure()
+
+            // 6. Fallback to valid saved cache (< 24h)
             val saved = getSavedSnapshot()
-            if (saved != null && LocationPolicyEngine.isValid(saved.fixEpochMs, now)) {
-                val ageMin = LocationPolicyEngine.calculateFixAgeMs(saved.fixEpochMs, now) / 60_000L
-                Log.d(TAG, "Reusing valid saved cache during backoff: age=${ageMin}min")
+            if (saved != null && LocationPolicyEngine.isValid(saved.fixEpochMs, System.currentTimeMillis())) {
+                val ageMin = LocationPolicyEngine.calculateFixAgeMs(saved.fixEpochMs, System.currentTimeMillis()) / 60_000L
+                Log.d(TAG, "Fallback to valid saved cache after failure: source=${saved.providerSource}, age=${ageMin}min")
                 return saved.coordinates
             }
+
+            Log.w(TAG, "All location providers failed and no valid saved cache available (<24h old)")
+            return null
+        }
+    }
+
+    private fun tryAcceptAcquisition(location: Location, providerLabel: String): Coordinates? {
+        val nowEpochMs = System.currentTimeMillis()
+        val fixEpochMs = if (location.time > 0L) location.time else nowEpochMs
+        if (!LocationPolicyEngine.isValid(fixEpochMs, nowEpochMs)) {
+            val ageMin = LocationPolicyEngine.calculateFixAgeMs(fixEpochMs, nowEpochMs) / 60_000L
+            Log.d(TAG, "Discarding stale/invalid fix from $providerLabel: age=${ageMin}min")
             return null
         }
 
-        // 3. Play Services getLastLocation
-        try {
-            val lastLocReq = LastLocationRequest.Builder()
-                .setGranularity(Granularity.GRANULARITY_COARSE)
-                .setMaxUpdateAgeMillis(TimeUnit.HOURS.toMillis(6))
-                .build()
-
-            val lastLocation = fusedLocationClient.getLastLocation(lastLocReq).await()
-            if (lastLocation != null) {
-                return onAcquisitionSuccess(lastLocation, "fused_last")
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "FusedLocationProviderClient.getLastLocation failed", e)
-        }
-
-        // 4. Native LocationManager.FUSED_PROVIDER
-        try {
-            val locationManager = context.getSystemService(LocationManager::class.java)
-            val nativeLastLoc = locationManager?.getLastKnownLocation(LocationManager.FUSED_PROVIDER)
-            if (nativeLastLoc != null) {
-                return onAcquisitionSuccess(nativeLastLoc, "location_manager_fused")
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "LocationManager.FUSED_PROVIDER getLastKnownLocation failed", e)
-        }
-
-        // 5. Play Services getCurrentLocation (LOW_POWER, COARSE, max 10s)
-        try {
-            val cts = CancellationTokenSource()
-            val currentLocReq = CurrentLocationRequest.Builder()
-                .setPriority(Priority.PRIORITY_LOW_POWER)
-                .setGranularity(Granularity.GRANULARITY_COARSE)
-                .setMaxUpdateAgeMillis(TimeUnit.HOURS.toMillis(2))
-                .setDurationMillis(10_000L)
-                .build()
-
-            val currentLocation = fusedLocationClient.getCurrentLocation(currentLocReq, cts.token).await()
-            if (currentLocation != null) {
-                return onAcquisitionSuccess(currentLocation, "fused_current")
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "FusedLocationProviderClient.getCurrentLocation failed", e)
-        }
-
-        // Acquisition failed -> Update backoff
-        onAcquisitionFailure()
-
-        // 6. Fallback to valid saved cache (< 24h)
-        val saved = getSavedSnapshot()
-        if (saved != null && LocationPolicyEngine.isValid(saved.fixEpochMs, System.currentTimeMillis())) {
-            val ageMin = LocationPolicyEngine.calculateFixAgeMs(saved.fixEpochMs, System.currentTimeMillis()) / 60_000L
-            Log.d(TAG, "Fallback to valid saved cache after failure: source=${saved.providerSource}, age=${ageMin}min")
-            return saved.coordinates
-        }
-
-        Log.w(TAG, "All location providers failed and no valid saved cache available (<24h old)")
-        return null
-    }
-
-    private fun onAcquisitionSuccess(location: Location, providerLabel: String): Coordinates {
         backoffStep = 0
         nextAllowedRequestEpochMs = 0L
 
-        val nowEpochMs = System.currentTimeMillis()
-        val fixEpochMs = if (location.time > 0L) location.time else nowEpochMs
         val elapsedNanos = if (Build.VERSION.SDK_INT >= 17) location.elapsedRealtimeNanos else 0L
         val bootCount = getBootCount()
         val acc = if (location.hasAccuracy()) location.accuracy else null
@@ -220,13 +316,13 @@ class LocationRepository(private val context: Context) {
 
     fun hasLocationPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
-            context, Manifest.permission.ACCESS_COARSE_LOCATION
+            applicationContext, Manifest.permission.ACCESS_COARSE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
     }
 
     fun hasBackgroundLocationPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
-            context, Manifest.permission.ACCESS_BACKGROUND_LOCATION
+            applicationContext, Manifest.permission.ACCESS_BACKGROUND_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
     }
 
@@ -278,7 +374,7 @@ class LocationRepository(private val context: Context) {
     private fun getBootCount(): Int {
         return try {
             if (Build.VERSION.SDK_INT >= 17) {
-                android.provider.Settings.Global.getInt(context.contentResolver, "boot_count")
+                android.provider.Settings.Global.getInt(applicationContext.contentResolver, "boot_count")
             } else {
                 0
             }
@@ -298,5 +394,14 @@ class LocationRepository(private val context: Context) {
         private const val KEY_ELAPSED_REALTIME_NANOS = "elapsed_realtime_nanos"
         private const val KEY_BOOT_COUNT = "boot_count"
         private const val KEY_READ_EPOCH_MS = "read_epoch_ms"
+
+        @Volatile
+        private var INSTANCE: LocationRepository? = null
+
+        fun getInstance(context: Context): LocationRepository {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: LocationRepository(context.applicationContext).also { INSTANCE = it }
+            }
+        }
     }
 }

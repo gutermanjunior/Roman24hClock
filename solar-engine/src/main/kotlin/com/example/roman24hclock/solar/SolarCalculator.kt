@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.cos
@@ -78,9 +79,10 @@ object SolarCalculator {
             val sunsets = windowCrossings.filter { !it.isSunrise }
 
             if (sunrises.isNotEmpty() && sunsets.isNotEmpty()) {
+                val sortedCrossings = windowCrossings.sortedBy { it.instant }
                 val sunrise = sunrises.first().instant.atZone(zoneId)
                 val sunset = sunsets.first().instant.atZone(zoneId)
-                val daylightMinutes = Duration.between(sunrise, sunset).toMinutes()
+                val daylightMinutes = calculateIlluminatedMinutes(windowStart, windowEnd, sortedCrossings, coordinates)
                 val geometry = SolarGeometryMapper.mapToGeometry(sunrise.toLocalTime(), sunset.toLocalTime())
 
                 return SolarState.Normal(
@@ -112,6 +114,31 @@ object SolarCalculator {
         } catch (_: Exception) {
             return SolarState.Unavailable(SolarUnavailableReason.CALCULATION_ERROR)
         }
+    }
+
+    private fun calculateIlluminatedMinutes(
+        windowStart: Instant,
+        windowEnd: Instant,
+        sortedCrossings: List<SolarCrossing>,
+        coordinates: Coordinates
+    ): Long {
+        var isDay = getSolarAltitudeDeg(windowStart, coordinates) > SUN_ALTITUDE_GEOMETRIC_DEG
+        var cursor = windowStart
+        var totalIlluminatedMs = 0L
+
+        for (crossing in sortedCrossings) {
+            if (isDay) {
+                totalIlluminatedMs += Duration.between(cursor, crossing.instant).toMillis()
+            }
+            cursor = crossing.instant
+            isDay = crossing.isSunrise
+        }
+
+        if (isDay) {
+            totalIlluminatedMs += Duration.between(cursor, windowEnd).toMillis()
+        }
+
+        return TimeUnit.MILLISECONDS.toMinutes(totalIlluminatedMs)
     }
 
     private fun getSolarAltitudeDeg(instant: Instant, coordinates: Coordinates): Double {

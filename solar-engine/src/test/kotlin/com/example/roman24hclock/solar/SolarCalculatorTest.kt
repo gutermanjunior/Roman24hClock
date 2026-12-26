@@ -161,7 +161,14 @@ class SolarCalculatorTest {
         assertFalse("May 16 state must not be Unavailable", may16State is SolarState.Unavailable)
         assertFalse("May 17 state must not be Unavailable", may17State is SolarState.Unavailable)
 
-        assertTrue("May 16 state is Normal or SingleEvent", may16State is SolarState.Normal || may16State is SolarState.SingleEvent || may16State is SolarState.PolarDay)
-        assertTrue("May 17 state is Normal or SingleEvent or PolarDay", may17State is SolarState.Normal || may17State is SolarState.SingleEvent || may17State is SolarState.PolarDay)
+        assertTrue("May 16 state is SingleEvent", may16State is SolarState.SingleEvent)
+        val single16 = may16State as SolarState.SingleEvent
+        assertTrue("May 16 event is sunrise", single16.isSunrise)
+
+        assertTrue("May 17 state is Normal (inverted order sunset < sunrise)", may17State is SolarState.Normal)
+        val normal17 = may17State as SolarState.Normal
+        assertTrue("Sunset occurs before sunrise on May 17 in Tromso", normal17.sunset.isBefore(normal17.sunrise))
+        assertTrue("Daylight minutes is positive (~22h45m)", normal17.daylightMinutes in 1340..1390)
+        assertTrue("Night start <= night end angle invariant holds", normal17.geometry.nightStartAngleDeg <= normal17.geometry.nightEndAngleDeg)
     }
 }

@@ -18,6 +18,15 @@ class LocationPolicyEngineTest {
     }
 
     @Test
+    fun testInvalidFixEpochMsZeroOrNegative() {
+        val t0 = 1_000_000_000L
+        assertEquals(-1L, LocationPolicyEngine.calculateFixAgeMs(0L, t0))
+        assertEquals(-1L, LocationPolicyEngine.calculateFixAgeMs(-100L, t0))
+        assertFalse(LocationPolicyEngine.isValid(0L, t0))
+        assertFalse(LocationPolicyEngine.isValid(-100L, t0))
+    }
+
+    @Test
     fun testFix5h59NotRenewedByReRead() {
         val t0 = 1_000_000_000L
         val t5h59Later = t0 + TimeUnit.HOURS.toMillis(5) + TimeUnit.MINUTES.toMillis(59)
@@ -34,11 +43,25 @@ class LocationPolicyEngineTest {
     @Test
     fun testNegativeDeltaClockRollback() {
         val t0 = 1_000_000_000L
-        val tClockRolledBack = t0 - 5000L // 5 seconds in the past
+        val tClockRolledBack = t0 - 10_000L // 10 seconds in the past (beyond 5s skew tolerance)
 
         val ageMs = LocationPolicyEngine.calculateFixAgeMs(t0, tClockRolledBack)
         assertEquals(-1L, ageMs)
-        assertFalse("Negative delta fix must be invalid", LocationPolicyEngine.isValid(t0, tClockRolledBack))
+        assertFalse("Rollback beyond 5s tolerance must be invalid", LocationPolicyEngine.isValid(t0, tClockRolledBack))
+    }
+
+    @Test
+    fun testSmallFutureSkewTolerated() {
+        val t0 = 1_000_000_000L
+        val tFutureSkew = t0 + 1000L // 1 second in the future (within 5s skew tolerance)
+
+        val ageMs = LocationPolicyEngine.calculateFixAgeMs(tFutureSkew, t0)
+        assertEquals(0L, ageMs)
+        assertTrue("Small future skew <= 5s must be valid", LocationPolicyEngine.isValid(tFutureSkew, t0))
+
+        val tFutureExcessive = t0 + 6000L // 6 seconds in the future (exceeds 5s tolerance)
+        assertEquals(-1L, LocationPolicyEngine.calculateFixAgeMs(tFutureExcessive, t0))
+        assertFalse("Future skew > 5s must be invalid", LocationPolicyEngine.isValid(tFutureExcessive, t0))
     }
 
     @Test

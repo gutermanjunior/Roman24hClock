@@ -5,6 +5,7 @@ import java.util.concurrent.TimeUnit
 object LocationPolicyEngine {
     val CACHE_COMFORTABLE_MS = TimeUnit.HOURS.toMillis(2) // 2 hours
     val CACHE_MAX_VALIDITY_MS = TimeUnit.HOURS.toMillis(24) // 24 hours
+    const val MAX_FUTURE_SKEW_MS = 5_000L // 5 seconds tolerance for small GNSS/mock clock skew
 
     val BACKOFF_STEPS_MS = listOf(
         TimeUnit.MINUTES.toMillis(15),
@@ -16,11 +17,15 @@ object LocationPolicyEngine {
 
     /**
      * Calculates the age of a fix in milliseconds given current epoch time.
-     * Returns -1L if fixEpochMs is invalid or in the future (clock rollback / delta negative).
+     * Returns -1L if fixEpochMs is invalid or beyond small future skew (clock rollback / invalid timestamp).
+     * Small future skew <= 5s returns 0L age.
      */
     fun calculateFixAgeMs(fixEpochMs: Long, nowEpochMs: Long): Long {
-        if (fixEpochMs <= 0L || nowEpochMs < fixEpochMs) {
+        if (fixEpochMs <= 0L || fixEpochMs > nowEpochMs + MAX_FUTURE_SKEW_MS) {
             return -1L
+        }
+        if (fixEpochMs > nowEpochMs) {
+            return 0L
         }
         return nowEpochMs - fixEpochMs
     }

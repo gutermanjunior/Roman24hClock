@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter
 
 class SolarComplicationService : SuspendingComplicationDataSourceService() {
 
-    private val locationRepository by lazy { LocationRepository(applicationContext) }
+    private val locationRepository by lazy { LocationRepository.getInstance(applicationContext) }
     private val timeFormatter = DateTimeFormatter.ofPattern("H:mm")
 
     @Volatile
@@ -49,13 +49,13 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
         val key = SolarCacheKey(bucket, today, zone)
 
         val state = if (cachedStateKey == key && cachedState != null) {
-            Log.d(TAG, "Reusing in-memory calculated SolarState for bucket=$bucket, date=$today")
+            Log.d(TAG, "Reusing in-memory SolarState: cacheHit=true, date=$today, zone=${zone.id}, stateType=${cachedState!!::class.simpleName}")
             cachedState!!
         } else {
             val calculated = SolarCalculator.calculate(coordinates, today, zone)
             cachedStateKey = key
             cachedState = calculated
-            Log.d(TAG, "Calculated new SolarState for bucket=$bucket, date=$today: $calculated")
+            Log.d(TAG, "Calculated new SolarState: cacheHit=false, date=$today, zone=${zone.id}, stateType=${calculated::class.simpleName}")
             calculated
         }
 
