@@ -31,4 +31,5 @@ dependencies {
     implementation(libs.wear.complications.data.source.ktx)
     implementation(libs.play.services.location)
     implementation(libs.kotlinx.coroutines.play.services)
+    testImplementation(libs.junit)
 }
