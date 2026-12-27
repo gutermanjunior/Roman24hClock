@@ -1,9 +1,11 @@
+
 plugins {
     alias(libs.plugins.android.application)
 }
 
 android {
     namespace = "com.example.roman24hclock"
+
     compileSdk {
         version = release(37)
     }
@@ -22,12 +24,14 @@ android {
 
     buildTypes {
         release {
+            // WFF is a resource-only application.
+            // Preserve resources consumed by the Wear OS renderer.
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
             }
         }
     }
+
     enableKotlin = false
 }
 

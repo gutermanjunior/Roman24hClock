@@ -9,13 +9,14 @@ import androidx.wear.watchface.complications.data.LongTextComplicationData
 import androidx.wear.watchface.complications.data.NoDataComplicationData
 import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.RangedValueComplicationData
+import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
 import com.example.roman24hclock.solar.CoordinateFormatter
 import com.example.roman24hclock.solar.Coordinates
 import com.example.roman24hclock.solar.SolarCalculator
-import com.example.roman24hclock.solar.SolarState
 import com.example.roman24hclock.solar.SolarUnavailableReason
+import com.example.roman24hclock.solar.SolarState
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -37,10 +38,24 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
         val hasPermission = locationRepository.hasLocationPermission()
         val coordinates = if (hasPermission) locationRepository.getLocation() else null
 
+        // Slot 2: geographic coordinates, or actionable prompt while permission/fix is missing.
         if (request.complicationType == ComplicationType.LONG_TEXT) {
             if (!hasPermission || coordinates == null) {
-                Log.w(TAG, "type=LONG_TEXT, status=UNAVAILABLE (no permission or no valid coordinates)")
-                return NoDataComplicationData() // Silent blank for LONG_TEXT when unavailable
+                val actionText = if (hasPermission) "OBTER GPS" else "ATIVAR GPS"
+                val contentDesc = if (hasPermission) {
+                    "Toque para obter a localização"
+                } else {
+                    "Toque para conceder permissão de localização"
+                }
+
+                Log.d(TAG, "type=LONG_TEXT, status=ACTION_REQUIRED, permission=$hasPermission")
+                return LongTextComplicationData.Builder(
+                    text = PlainComplicationText.Builder(actionText).build(),
+                    contentDescription = PlainComplicationText.Builder(contentDesc).build()
+                )
+                    .setTitle(PlainComplicationText.Builder("TOQUE P/").build())
+                    .setTapAction(createPermissionTapAction())
+                    .build()
             }
 
             val formatted = CoordinateFormatter.format(coordinates)
@@ -54,15 +69,40 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
                 .build()
         }
 
-        // RANGED_VALUE flow
+        // Slot 3: actionable permission/location prompt. It is shown only while
+        // the provider cannot supply valid coordinates.
+        if (request.complicationType == ComplicationType.SHORT_TEXT) {
+            if (hasPermission && coordinates != null) {
+                Log.d(TAG, "type=SHORT_TEXT, status=HIDDEN (location available)")
+                return NoDataComplicationData()
+            }
+
+            val prompt = if (hasPermission) "LOCAL" else "ATIVAR"
+            Log.d(TAG, "type=SHORT_TEXT, status=ACTION_REQUIRED, permission=$hasPermission")
+            return ShortTextComplicationData.Builder(
+                text = PlainComplicationText.Builder(prompt).build(),
+                contentDescription = PlainComplicationText.Builder(
+                    if (hasPermission) "Toque para obter a localização" else "Toque para conceder permissão de localização"
+                ).build()
+            )
+                .setTapAction(createPermissionTapAction())
+                .build()
+        }
+
+        // Slot 1: solar geometry. Never attach an action to the full-screen slot.
+        if (request.complicationType != ComplicationType.RANGED_VALUE) {
+            Log.w(TAG, "Unsupported complication type: ${request.complicationType}")
+            return NoDataComplicationData()
+        }
+
         if (!hasPermission) {
-            Log.w(TAG, "Location permission not granted, returning PERMISSION_DENIED complication")
-            return buildUnavailableData(SolarUnavailableReason.PERMISSION_DENIED)
+            Log.w(TAG, "Location permission not granted; returning EMPTY solar data")
+            return NoDataComplicationData()
         }
 
         if (coordinates == null) {
-            Log.w(TAG, "Location repository returned null coordinates, returning LOCATION_UNAVAILABLE complication")
-            return buildUnavailableData(SolarUnavailableReason.LOCATION_UNAVAILABLE)
+            Log.w(TAG, "No valid coordinates; returning EMPTY solar data")
+            return NoDataComplicationData()
         }
 
         val today = LocalDate.now()
@@ -177,25 +217,22 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
     }
 
     private fun buildUnavailableData(reason: SolarUnavailableReason): ComplicationData {
-        val tapIntent = PendingIntent.getActivity(
+        Log.w(TAG, "Solar data unavailable: reason=$reason")
+        // Permission and location prompts belong exclusively to slot 3.
+        // Slot 1 is a passive, full-screen visual layer and must never be tappable.
+        return NoDataComplicationData()
+    }
+
+    private fun createPermissionTapAction(): PendingIntent {
+        val intent = Intent(this, PermissionActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        return PendingIntent.getActivity(
             this,
-            0,
-            Intent(this, PermissionActivity::class.java),
+            PERMISSION_REQUEST_CODE,
+            intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
-        val placeholderData = RangedValueComplicationData.Builder(
-            value = 0f,
-            min = 0f,
-            max = 360f,
-            contentDescription = PlainComplicationText.Builder("Solar Unavailable").build()
-        )
-            .setTitle(PlainComplicationText.Builder("--:--").build())
-            .setText(PlainComplicationText.Builder(if (reason == SolarUnavailableReason.PERMISSION_DENIED) "Perm" else "--").build())
-            .setTapAction(tapIntent)
-            .build()
-
-        return NoDataComplicationData(placeholder = placeholderData)
     }
 
     private data class SolarCacheKey(
@@ -206,5 +243,6 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
 
     companion object {
         private const val TAG = "SolarComplication"
+        private const val PERMISSION_REQUEST_CODE = 1003
     }
 }

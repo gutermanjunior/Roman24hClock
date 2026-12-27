@@ -540,6 +540,93 @@
 
         </ComplicationSlot>
 
+        <!-- ============================================================ -->
+        <!-- 01C. Permission / location action slot (SHORT_TEXT)         -->
+        <!-- Shares the coordinates area; provider returns data to only  -->
+        <!-- one of slots 2 and 3 at a time.                              -->
+        <!-- ============================================================ -->
+        <ComplicationSlot
+            slotId="3"
+            x="145"
+            y="122"
+            width="160"
+            height="36"
+            supportedTypes="SHORT_TEXT EMPTY"
+            isCustomizable="FALSE">
+
+            <BoundingRoundBox
+                x="0"
+                y="0"
+                width="160"
+                height="36"
+                cornerRadius="18" />
+
+            <DefaultProviderPolicy
+                primaryProvider="com.example.roman24hclock.provider/com.example.roman24hclock.provider.SolarComplicationService"
+                primaryProviderType="SHORT_TEXT"
+                defaultSystemProvider="EMPTY"
+                defaultSystemProviderType="EMPTY" />
+
+            <Complication type="SHORT_TEXT">
+                <Group
+                    name="permission_button"
+                    x="0"
+                    y="0"
+                    width="160"
+                    height="36">
+
+                    <Variant
+                        mode="AMBIENT"
+                        target="alpha"
+                        value="0" />
+
+                    <PartDraw
+                        name="permission_pill_bg"
+                        x="0"
+                        y="0"
+                        width="160"
+                        height="36">
+                        <RoundRectangle
+                            x="1"
+                            y="1"
+                            width="158"
+                            height="34"
+                            cornerRadiusX="17"
+                            cornerRadiusY="17">
+                            <Fill color="[CONFIGURATION.themeColor.1]" />
+                            <Stroke
+                                color="[CONFIGURATION.themeColor.3]"
+                                thickness="2" />
+                        </RoundRectangle>
+                    </PartDraw>
+
+                    <PartText
+                        x="8"
+                        y="6"
+                        width="144"
+                        height="24">
+                        <Text align="CENTER">
+                            <Font
+                                color="[CONFIGURATION.themeColor.2]"
+                                family="SYNC_TO_DEVICE"
+                                size="15">
+                                <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                </Group>
+            </Complication>
+
+            <Complication type="EMPTY">
+                <Group
+                    name="permission_button_empty"
+                    x="0"
+                    y="0"
+                    width="160"
+                    height="36" />
+            </Complication>
+        </ComplicationSlot>
+
         <BooleanConfiguration id="showLogo">
             <BooleanOption id="TRUE">
                 <!-- tintColor="[CONFIGURATION.themeColor.2]" removido para preservar o brilho metálico do PNG -->
