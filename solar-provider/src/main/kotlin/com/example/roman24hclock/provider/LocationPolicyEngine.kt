@@ -3,6 +3,12 @@ package com.example.roman24hclock.provider
 import java.util.concurrent.TimeUnit
 
 object LocationPolicyEngine {
+    fun acceptFix(epoch: Long, now: Long, elapsedNs: Long, nowNs: Long, limitMs: Long): Boolean {
+        if (calculateFixAgeMs(epoch, now) !in 0L..limitMs) return false
+        return elapsedNs > 0 && elapsedNs <= nowNs &&
+            nowNs - elapsedNs <= TimeUnit.MILLISECONDS.toNanos(limitMs)
+    }
+
     val CACHE_COMFORTABLE_MS = TimeUnit.HOURS.toMillis(2) // 2 hours
     val CACHE_MAX_VALIDITY_MS = TimeUnit.HOURS.toMillis(24) // 24 hours
     const val MAX_FUTURE_SKEW_MS = 5_000L // 5 seconds tolerance for small GNSS/mock clock skew

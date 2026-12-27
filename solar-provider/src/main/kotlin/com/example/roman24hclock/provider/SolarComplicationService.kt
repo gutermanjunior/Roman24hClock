@@ -26,102 +26,73 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
     private val locationRepository by lazy { LocationRepository.getInstance(applicationContext) }
     private val timeFormatter = DateTimeFormatter.ofPattern("H:mm")
 
-    @Volatile
-    private var cachedStateKey: SolarCacheKey? = null
+    private var cachedSolar: Pair<SolarCacheKey, SolarState>? = null
 
-    @Volatile
-    private var cachedState: SolarState? = null
+    @Synchronized
+    private fun solarState(coordinates: Coordinates): SolarState {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val key = SolarCacheKey(bucketCoordinates(coordinates), today, zone)
+        cachedSolar?.let { if (it.first == key) return it.second }
+        val state = SolarCalculator.calculate(coordinates, today, zone)
+        cachedSolar = key to state
+        return state
+    }
+
+    private fun text(id: Int) = PlainComplicationText.Builder(getString(id)).build()
+
+    private fun refreshAction(): PendingIntent = PendingIntent.getBroadcast(
+        this, 1002, Intent(this, LocationRefreshReceiver::class.java)
+            .setAction(LocationRefreshReceiver.ACTION),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    private fun coordinateData(coordinates: Coordinates?, busy: Boolean): ComplicationData {
+        val position = coordinates?.let { CoordinateFormatter.format(it) }
+        val title = when {
+            busy -> text(R.string.location_label)
+            position == null -> text(R.string.location_tap)
+            else -> PlainComplicationText.Builder(position.latitudeText).build()
+        }
+        val body = when {
+            busy -> text(R.string.location_progress)
+            position == null -> text(R.string.location_retry)
+            else -> PlainComplicationText.Builder(position.longitudeText).build()
+        }
+        return LongTextComplicationData.Builder(
+            text = body,
+            contentDescription = text(if (busy) R.string.location_busy else R.string.location_refresh)
+        ).setTitle(title).setTapAction(refreshAction()).build()
+    }
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData {
-        Log.d(TAG, "onComplicationRequest for instanceId=${request.complicationInstanceId}, type=${request.complicationType}")
-
-        val hasPermission = locationRepository.hasLocationPermission()
-        val coordinates = if (hasPermission) locationRepository.getLocation() else null
-
-        // Slot 2: geographic coordinates, or actionable prompt while permission/fix is missing.
-        if (request.complicationType == ComplicationType.LONG_TEXT) {
-            if (!hasPermission || coordinates == null) {
-                val actionText = if (hasPermission) "OBTER GPS" else "ATIVAR GPS"
-                val contentDesc = if (hasPermission) {
-                    "Toque para obter a localização"
-                } else {
-                    "Toque para conceder permissão de localização"
-                }
-
-                Log.d(TAG, "type=LONG_TEXT, status=ACTION_REQUIRED, permission=$hasPermission")
-                return LongTextComplicationData.Builder(
-                    text = PlainComplicationText.Builder(actionText).build(),
-                    contentDescription = PlainComplicationText.Builder(contentDesc).build()
-                )
-                    .setTitle(PlainComplicationText.Builder("TOQUE P/").build())
-                    .setTapAction(createPermissionTapAction())
-                    .build()
-            }
-
-            val formatted = CoordinateFormatter.format(coordinates)
-            Log.d(TAG, "type=LONG_TEXT, status=OK")
-
-            return LongTextComplicationData.Builder(
-                text = PlainComplicationText.Builder(formatted.longitudeText).build(),
-                contentDescription = PlainComplicationText.Builder("Geographic Coordinates").build()
-            )
-                .setTitle(PlainComplicationText.Builder(formatted.latitudeText).build())
-                .build()
-        }
-
-        // Slot 3: actionable permission/location prompt. It is shown only while
-        // the provider cannot supply valid coordinates.
-        if (request.complicationType == ComplicationType.SHORT_TEXT) {
-            if (hasPermission && coordinates != null) {
-                Log.d(TAG, "type=SHORT_TEXT, status=HIDDEN (location available)")
+        val type = request.complicationType
+        // Slot 3 overlaps slot 2. Only one should supply actionable content at any time.
+        if (type == ComplicationType.SHORT_TEXT) {
+            if (locationRepository.hasLocationPermission() && locationRepository.hasBackgroundLocationPermission()) {
                 return NoDataComplicationData()
             }
-
-            val prompt = if (hasPermission) "LOCAL" else "ATIVAR"
-            Log.d(TAG, "type=SHORT_TEXT, status=ACTION_REQUIRED, permission=$hasPermission")
             return ShortTextComplicationData.Builder(
-                text = PlainComplicationText.Builder(prompt).build(),
-                contentDescription = PlainComplicationText.Builder(
-                    if (hasPermission) "Toque para obter a localização" else "Toque para conceder permissão de localização"
-                ).build()
-            )
-                .setTapAction(createPermissionTapAction())
-                .build()
+                text = text(R.string.location_setup),
+                contentDescription = text(R.string.location_setup_desc)
+            ).setTapAction(createPermissionTapAction()).build()
         }
-
-        // Slot 1: solar geometry. Never attach an action to the full-screen slot.
-        if (request.complicationType != ComplicationType.RANGED_VALUE) {
-            Log.w(TAG, "Unsupported complication type: ${request.complicationType}")
+        if (type != ComplicationType.RANGED_VALUE && type != ComplicationType.LONG_TEXT) {
             return NoDataComplicationData()
         }
-
-        if (!hasPermission) {
-            Log.w(TAG, "Location permission not granted; returning EMPTY solar data")
+        if (!locationRepository.hasLocationPermission()) return NoDataComplicationData()
+        if (type == ComplicationType.LONG_TEXT && !locationRepository.hasBackgroundLocationPermission()) {
+            // The explicit CONFIG. pill in slot 3 is the only action here.
             return NoDataComplicationData()
         }
-
-        if (coordinates == null) {
-            Log.w(TAG, "No valid coordinates; returning EMPTY solar data")
-            return NoDataComplicationData()
+        val coordinates = locationRepository.getLocation()
+        if (!locationRepository.hasLocationPermission()) return NoDataComplicationData()
+        if (type == ComplicationType.LONG_TEXT) {
+            return coordinateData(coordinates, locationRepository.gate.refreshing())
         }
-
-        val today = LocalDate.now()
-        val zone = ZoneId.systemDefault()
-        val bucket = bucketCoordinates(coordinates)
-        val key = SolarCacheKey(bucket, today, zone)
-
-        val state = if (cachedStateKey == key && cachedState != null) {
-            Log.d(TAG, "Reusing in-memory SolarState: cacheHit=true, date=$today, zone=${zone.id}, stateType=${cachedState!!::class.simpleName}")
-            cachedState!!
-        } else {
-            val calculated = SolarCalculator.calculate(coordinates, today, zone)
-            cachedStateKey = key
-            cachedState = calculated
-            Log.d(TAG, "Calculated new SolarState: cacheHit=false, date=$today, zone=${zone.id}, stateType=${calculated::class.simpleName}")
-            calculated
-        }
-
-        return mapSolarStateToComplicationData(state)
+        // Slot 1 is passive even while the manual request is pending.
+        return coordinates?.let { mapSolarStateToComplicationData(solarState(it)) }
+            ?: NoDataComplicationData()
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
@@ -147,8 +118,8 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
     }
 
     private fun bucketCoordinates(coords: Coordinates): String {
-        val latBucket = Math.round(coords.latitude * 100.0) / 100.0
-        val lonBucket = Math.round(coords.longitude * 100.0) / 100.0
+        val latBucket = Math.round(coords.latitude * RefreshGate.BUCKET_SCALE)
+        val lonBucket = Math.round(coords.longitude * RefreshGate.BUCKET_SCALE)
         return "$latBucket,$lonBucket"
     }
 
@@ -218,7 +189,7 @@ class SolarComplicationService : SuspendingComplicationDataSourceService() {
 
     private fun buildUnavailableData(reason: SolarUnavailableReason): ComplicationData {
         Log.w(TAG, "Solar data unavailable: reason=$reason")
-        // Permission and location prompts belong exclusively to slot 3.
+        // Permission prompts belong exclusively to slot 3.
         // Slot 1 is a passive, full-screen visual layer and must never be tappable.
         return NoDataComplicationData()
     }

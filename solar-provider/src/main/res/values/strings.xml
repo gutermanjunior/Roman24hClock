@@ -2,4 +2,22 @@
 <resources>
     <string name="app_name">Roman 24h Solar Provider</string>
     <string name="complication_label">Solar Engine (Roman 24h)</string>
+    <string name="location_refresh">Atualizar localização</string>
+    <string name="location_busy">Atualizando localização…</string>
+    <string name="location_label">LOC</string>
+    <string name="location_progress">ATUALIZ…</string>
+    <string name="location_tap">TOQUE P/</string>
+    <string name="location_retry">TENTAR</string>
+    <string name="location_setup">CONFIG.</string>
+    <string name="location_setup_desc">Configurar permissão de localização</string>
+    <string name="refresh_pending">Já está em andamento</string>
+    <string name="refresh_updated">Localização atualizada</string>
+    <string name="refresh_same">Localização mantida</string>
+    <string name="refresh_recent">Posição recente usada</string>
+    <string name="refresh_failure">Localização indisponível</string>
+    <string name="refresh_timeout">Tempo esgotado</string>
+    <string name="refresh_denied">Confira a permissão de localização</string>
+    <string name="refresh_disabled">Localização desligada</string>
+    <string name="refresh_cooldown">Localização já verificada</string>
+    <string name="refresh_wait">Aguarde para tentar de novo</string>
 </resources>
