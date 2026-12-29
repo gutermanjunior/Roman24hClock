@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 
 /** Process-local policy. The factory only allocates a promise. Never run I/O under this monitor. */
 public final class RefreshGate<T> {
-    public static final long COOLDOWN_MS = 60_000, INFO_MS = 5_000, TOTAL_MS = 7_000;
+    public static final long COOLDOWN_MS = 60_000, TAP_DEBOUNCE_MS = 350, TOTAL_MS = 7_000;
     public static final long ACTIVE_MS = 5_500, CURRENT_AGE_MS = 30_000, RECENT_MS = 300_000;
     public static final long CLICK_MS = 35, BUCKET_SCALE = 100;
 
@@ -18,24 +18,30 @@ public final class RefreshGate<T> {
         public final T promise;
         public final boolean owner;
         public final Event event;
+        public final long cooldownRemainingMs;
 
-        private Ticket(long cycle, T promise, boolean owner, Event event) {
+        private Ticket(long cycle, T promise, boolean owner, Event event, long cooldownRemainingMs) {
             this.cycle = cycle;
             this.promise = promise;
             this.owner = owner;
             this.event = event;
+            this.cooldownRemainingMs = cooldownRemainingMs;
         }
     }
 
     private T flight;
-    private long cycle, completed, lastInfo;
-    private boolean denialShown;
-    private boolean manual, finished, success, progressSent, cooldownSent, informed;
+    private long cycle, completed, lastTap;
+    private boolean manual, finished, success, tapped;
 
     public synchronized boolean refreshing() { return manual; }
 
     public synchronized boolean cooling(long now) {
         return finished && now >= completed && now - completed < COOLDOWN_MS;
+    }
+
+    public synchronized long cooldownRemainingMs(long now) {
+        if (!cooling(now)) return 0L;
+        return COOLDOWN_MS - (now - completed);
     }
 
     // Absorb redraws from the terminal update without imposing the entire manual cooldown
@@ -47,42 +53,39 @@ public final class RefreshGate<T> {
     public synchronized Ticket<T> automatic(Supplier<T> factory) {
         boolean owner = flight == null;
         if (owner) flight = factory.get();
-        return new Ticket<>(cycle, flight, owner, Event.SILENT);
+        return new Ticket<>(cycle, flight, owner, Event.SILENT, 0L);
     }
 
-    private boolean allowInfo(long now) {
-        if (informed && now >= lastInfo && now - lastInfo < INFO_MS) return false;
-        lastInfo = now;
-        informed = true;
+    private boolean allowTapFeedback(long now) {
+        if (tapped && now >= lastTap && now - lastTap < TAP_DEBOUNCE_MS) return false;
+        lastTap = now;
+        tapped = true;
         return true;
     }
 
     public synchronized Ticket<T> tap(long now, boolean permitted, Supplier<T> factory) {
-        Event event = Event.SILENT;
         if (manual) {
-            if (!progressSent && allowInfo(now)) {
-                progressSent = true;
-                event = Event.IN_PROGRESS;
-            }
-        } else if (!permitted) {
-            if (!denialShown && allowInfo(now)) {
-                denialShown = true;
-                event = Event.DENIED;
-            }
-        } else if (cooling(now)) {
-            if (!cooldownSent && now - completed >= INFO_MS && allowInfo(now)) {
-                cooldownSent = true;
-                event = success ? Event.ALREADY_UPDATED : Event.WAIT;
-            }
-        } else {
-            boolean owner = flight == null;
-            if (owner) flight = factory.get();
-            denialShown = false;
-            manual = true;
-            finished = progressSent = cooldownSent = informed = false;
-            return new Ticket<>(++cycle, flight, owner, Event.UPDATING);
+            Event event = allowTapFeedback(now) ? Event.IN_PROGRESS : Event.SILENT;
+            return new Ticket<>(cycle, null, false, event, 0L);
         }
-        return new Ticket<>(cycle, null, false, event);
+        if (!permitted) {
+            Event event = allowTapFeedback(now) ? Event.DENIED : Event.SILENT;
+            return new Ticket<>(cycle, null, false, event, 0L);
+        }
+        if (cooling(now)) {
+            long remaining = cooldownRemainingMs(now);
+            Event event = allowTapFeedback(now)
+                ? (success ? Event.ALREADY_UPDATED : Event.WAIT)
+                : Event.SILENT;
+            return new Ticket<>(cycle, null, false, event, remaining);
+        }
+        boolean owner = flight == null;
+        if (owner) flight = factory.get();
+        manual = true;
+        finished = false;
+        lastTap = now;
+        tapped = true;
+        return new Ticket<>(++cycle, flight, owner, Event.UPDATING, 0L);
     }
 
     public synchronized void release(T promise) {
@@ -93,7 +96,6 @@ public final class RefreshGate<T> {
         if (!manual || id != cycle) return false;
         manual = false;
         finished = true;
-        denialShown = result == Event.DENIED;
         completed = now;
         success = result == Event.UPDATED || result == Event.UNCHANGED || result == Event.RECENT;
         return true;
@@ -104,6 +106,12 @@ public final class RefreshGate<T> {
         if (id != cycle || event == Event.SILENT) return false;
         if (event == Event.IN_PROGRESS || event == Event.UPDATING) return manual;
         return !manual;
+    }
+
+    /** Rounds positive remaining cooldown upward to whole seconds so active cooldown never shows 0s. */
+    public static int remainingSeconds(long remainingMs) {
+        if (remainingMs <= 0L) return 0;
+        return (int) ((remainingMs + 999L) / 1_000L);
     }
 
     public static boolean sameBucket(double a, double b) {

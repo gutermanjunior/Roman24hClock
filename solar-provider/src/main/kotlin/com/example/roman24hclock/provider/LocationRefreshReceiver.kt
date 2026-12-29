@@ -21,18 +21,21 @@ class LocationRefreshReceiver : BroadcastReceiver() {
         val deadline = SystemClock.elapsedRealtime() + RefreshGate.TOTAL_MS
         val repo = LocationRepository.getInstance(app)
         val ticket = repo.beginManual()
-        Log.d(TAG, "tap cycle=${ticket.cycle} event=${ticket.event} owner=${ticket.owner}")
+        Log.d(
+            TAG,
+            "tap cycle=${ticket.cycle} event=${ticket.event} owner=${ticket.owner} cooldownMs=${ticket.cooldownRemainingMs}"
+        )
         if (ticket.event != Event.UPDATING) {
             WatchFeedbackDispatcher.send(app, ticket, ticket.event)
             if (ticket.event == Event.DENIED) update(app)
             return
         }
+        WatchFeedbackDispatcher.send(app, ticket, Event.UPDATING)
         val pending = goAsync()
         work.launch {
             var event = Event.UNAVAILABLE
             try {
                 val previous = repo.previousFix()
-                WatchFeedbackDispatcher.send(app, ticket, Event.UPDATING)
                 update(app)
                 val result = repo.manual(ticket, deadline - SystemClock.elapsedRealtime())
                 event = if (repo.hasLocationPermission() && repo.hasBackgroundLocationPermission()) {

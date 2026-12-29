@@ -4,7 +4,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -16,8 +15,6 @@ import com.example.roman24hclock.provider.RefreshGate.Event
 internal object WatchFeedbackDispatcher {
     private val main = Handler(Looper.getMainLooper())
     private var toast: Toast? = null
-    private var terminalAt: Long? = null
-    private var terminalCycle = -1L
 
     fun send(context: Context, ticket: Ticket, event: Event, terminal: Boolean = false) {
         if (event == Event.SILENT) return
@@ -25,37 +22,54 @@ internal object WatchFeedbackDispatcher {
         main.post {
             val gate = LocationRepository.getInstance(app).gate
             if (!gate.accepts(ticket.cycle, event)) return@post
-            val now = SystemClock.elapsedRealtime()
-            if (!terminal && terminalCycle == ticket.cycle &&
-                terminalAt?.let { now - it < RefreshGate.INFO_MS } == true) return@post
             try {
-                if (event == Event.UPDATING) {
-                    if (ticket.owner) click(app)
-                    return@post
+                if (event == Event.UPDATING && ticket.owner) {
+                    click(app)
                 }
-                if (terminal) {
-                    terminalCycle = ticket.cycle
-                    terminalAt = now
-                }
-                val message = when (event) {
-                    Event.IN_PROGRESS -> R.string.refresh_pending
-                    Event.UPDATED -> R.string.refresh_updated
-                    Event.UNCHANGED -> R.string.refresh_same
-                    Event.RECENT -> R.string.refresh_recent
-                    Event.UNAVAILABLE -> R.string.refresh_failure
-                    Event.TIMEOUT -> R.string.refresh_timeout
-                    Event.DENIED -> R.string.refresh_denied
-                    Event.DISABLED -> R.string.refresh_disabled
-                    Event.ALREADY_UPDATED -> R.string.refresh_cooldown
-                    Event.WAIT -> R.string.refresh_wait
-                    else -> return@post
+                val text = formatMessage(app, ticket, event) ?: return@post
+                val notificationsEnabled = app.getSystemService(NotificationManager::class.java)
+                    ?.areNotificationsEnabled() ?: true
+                if (!notificationsEnabled) {
+                    Log.w(
+                        "SolarRefresh",
+                        "notifications disabled for provider; Android may suppress background toast (cycle=${ticket.cycle} event=$event)"
+                    )
                 }
                 toast?.cancel()
-                toast = Toast.makeText(app, message, Toast.LENGTH_SHORT).also { it.show() }
-                Log.d("SolarRefresh", "toast requested cycle=${ticket.cycle} event=$event")
+                toast = Toast.makeText(app, text, Toast.LENGTH_SHORT).also { it.show() }
+                Log.d(
+                    "SolarRefresh",
+                    "toast requested cycle=${ticket.cycle} event=$event terminal=$terminal notificationsEnabled=$notificationsEnabled"
+                )
             } catch (e: RuntimeException) {
                 Log.w("SolarRefresh", "feedback unavailable: ${e.javaClass.simpleName}")
             }
+        }
+    }
+
+    private fun formatMessage(context: Context, ticket: Ticket, event: Event): String? {
+        val remainingSec = RefreshGate.remainingSeconds(ticket.cooldownRemainingMs)
+        return when (event) {
+            Event.UPDATING -> context.getString(R.string.location_busy)
+            Event.IN_PROGRESS -> context.getString(R.string.refresh_pending)
+            Event.UPDATED -> context.getString(R.string.refresh_updated)
+            Event.UNCHANGED -> context.getString(R.string.refresh_same)
+            Event.RECENT -> context.getString(R.string.refresh_recent)
+            Event.UNAVAILABLE -> context.getString(R.string.refresh_failure)
+            Event.TIMEOUT -> context.getString(R.string.refresh_timeout)
+            Event.DENIED -> context.getString(R.string.refresh_denied)
+            Event.DISABLED -> context.getString(R.string.refresh_disabled)
+            Event.ALREADY_UPDATED -> if (remainingSec > 0) {
+                context.getString(R.string.refresh_cooldown_seconds, remainingSec)
+            } else {
+                context.getString(R.string.refresh_cooldown)
+            }
+            Event.WAIT -> if (remainingSec > 0) {
+                context.getString(R.string.refresh_wait_seconds, remainingSec)
+            } else {
+                context.getString(R.string.refresh_wait)
+            }
+            Event.SILENT -> null
         }
     }
 

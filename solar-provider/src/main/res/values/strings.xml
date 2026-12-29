@@ -19,5 +19,7 @@
     <string name="refresh_denied">Confira a permissão de localização</string>
     <string name="refresh_disabled">Localização desligada</string>
     <string name="refresh_cooldown">Localização já verificada</string>
-    <string name="refresh_wait">Aguarde para tentar de novo</string>
+    <string name="refresh_cooldown_seconds">Localização já verificada (%ds)</string>
+    <string name="refresh_wait">Aguarde para atualizar</string>
+    <string name="refresh_wait_seconds">Aguarde %ds para atualizar</string>
 </resources>

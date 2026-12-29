@@ -215,6 +215,16 @@ class LocationRepository private constructor(context: Context) {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
+    fun hasNotificationPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                applicationContext, Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
     fun clearCache() = synchronized(cacheLock) {
         saved = null
         loaded = true
