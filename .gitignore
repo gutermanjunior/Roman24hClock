@@ -58,4 +58,5 @@ watchface/times-new-roman.zip
 # Local snapshots and historical documentation
 /README.md.old
 /README_Roman24hClock-20261225_2345.md
-/Roman24hClock-2026_12_25_2259.zip
+/Roman24hClock*.zip
+*.logcat

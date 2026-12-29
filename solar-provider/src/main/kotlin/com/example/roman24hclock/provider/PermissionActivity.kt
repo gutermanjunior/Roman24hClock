@@ -3,6 +3,7 @@ package com.example.roman24hclock.provider
 import android.Manifest
 import android.app.Activity
 import android.content.ComponentName
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.core.app.ActivityCompat
@@ -54,6 +55,10 @@ class PermissionActivity : Activity() {
             }
             REQ_BACKGROUND -> {
                 Log.d(TAG, "REQ_BACKGROUND finished")
+                requestNotificationsOrFinish()
+            }
+            REQ_NOTIFICATIONS -> {
+                Log.d(TAG, "REQ_NOTIFICATIONS finished granted=${locationRepository.hasNotificationPermission()}")
                 requestComplicationUpdateAndFinish()
             }
         }
@@ -77,9 +82,25 @@ class PermissionActivity : Activity() {
                         REQ_BACKGROUND
                     )
                 } else {
-                    finish()
+                    requestNotificationsOrFinish()
                 }
             }
+        }
+    }
+
+    private fun requestNotificationsOrFinish() {
+        if (!isFinishing && !isDestroyed &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !locationRepository.hasNotificationPermission()
+        ) {
+            Log.d(TAG, "Requesting POST_NOTIFICATIONS for manual refresh toasts (step 3)")
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQ_NOTIFICATIONS
+            )
+        } else {
+            requestComplicationUpdateAndFinish()
         }
     }
 
@@ -104,5 +125,6 @@ class PermissionActivity : Activity() {
         private const val TAG = "PermissionActivity"
         private const val REQ_COARSE = 1001
         private const val REQ_BACKGROUND = 1002
+        private const val REQ_NOTIFICATIONS = 1003
     }
 }
