@@ -10,7 +10,11 @@ Branch informada pelo autor `feature/manual-location-refresh`. O arquivo não co
 
 Os apps declaram 1.0 (1), minSdk 33, compile/target 37. Provider Java 17, AGP 9.5.3, wrapper 9.6.0, catálogo Kotlin 2.1.10 (plugin JVM), AndroidX Wear 1.3.0, Play Services Location 21.4.0, coroutines 1.10.1, JUnit 4.13.2. São versões declaradas. A resolução não foi comprovada. A única biblioteca nova é coroutines-test com a versão do catálogo, para testes.
 
-A base já tem paletas, coordenadas em graus e minutos, 3 slots, PermissionActivity, LocationSnapshot, política temporal, deduplicação e motor JVM. O backlog antigo subestima a implementação. O LONG_TEXT válido não tinha tapAction. Quando faltava posição, havia duas áreas com ação de Activity. O relato de instalação anterior e o ensaio de localização simulada no emulador dizem respeito a outras revisões. A observação de 18h54 não valida esta aquisição. Não há medida pareada de consumo aqui.
+Previous installation reports and emulator tests involving simulated location from earlier revisions are not considered evidence of the final implementation. The isolated observation at 18:54 also does not validate the current acquisition implementation.
+
+In the final revision of this branch, both debug APKs were successfully built and installed on the Samsung Galaxy Watch 6 running Android 16 (API 36). Automatic location acquisition was also observed on the physical device.
+
+No paired battery-consumption measurements have been performed for this revision.
 
 ## Contrato e decisões
 
@@ -84,11 +88,47 @@ Registrar duração, ícone, posição, corte, flash e supressão. “toast requ
 |---|---|---|---|---|---|---|
 | A–F | pendente | | | | | |
 
-## Evidência desta entrega
+## Validation Evidence and Reconciliation
 
-- Executados quatro cenários da classe Java GateChecks em JVM 21, fonte/alvo 17, incluindo 100 rodadas de 64 chamadas concorrentes. Passaram. O compilador local emitiu aviso de módulos do sistema em alvo 17.
-- Passaram 21 testes Python do comparador, independentes da integração Android.
-- Gradle antes e depois parou no download da distribuição 9.6.0 com Network is unreachable. Sem compilação Kotlin, testes JUnit Android, execução PowerShell, APK novo, ADB ou ensaios físicos. Não promover a versão até conferir as evidências locais.
+### Preliminary Reference Package Checks
+
+- Four scenarios from the Java `GateChecks` class were executed using JVM 21 with Java source and target compatibility set to 17, including 100 rounds of 64 concurrent calls. All scenarios passed. The local compiler emitted a system modules warning when targeting Java 17.
+- All 21 Python comparator tests passed. These tests were independent of the Android integration.
+- During the preliminary reference package inspection, Gradle execution was interrupted while downloading Gradle 9.6.0 due to `Network is unreachable`. This limitation applied to the initial package inspection and does not represent the subsequent validation results obtained from the final branch revision.
+
+### Final Validation of `feature/manual-location-refresh`
+
+According to the validation performed by the author on the final branch revision on December 27, 2026:
+
+- Gradle Wrapper 9.6.0 build completed successfully.
+- All 79 actionable Gradle tasks completed successfully.
+- The solar-engine test task completed successfully.
+- The solar-provider unit test task completed successfully.
+- `RefreshGateTest`: 4 tests passed.
+- `ManualRefreshTest`: 5 tests passed.
+- `LocationPolicyEngineTest`: 7 tests passed.
+- All 16 reported provider tests passed, with no skipped tests.
+- Both debug APKs were successfully assembled.
+- Both APKs were successfully installed on the Samsung Galaxy Watch 6 running Android 16 (API 36).
+- Automatic location acquisition was observed on the physical device.
+
+These results supersede the connectivity limitation recorded during the preliminary package inspection for the final branch revision. This section records the validation results reported by the author; complete execution logs are not attached to this document.
+
+### Remaining Physical Device Experiments
+
+Successful compilation, automated testing, APK installation and observation of automatic location acquisition do not constitute completion of all manual interaction experiments.
+
+The following experiments remain pending:
+
+- Manual tap interaction and visual continuity.
+- Toast behavior under different notification permission configurations.
+- Haptic feedback and repeated-touch handling.
+- Concurrent manual and automatic location acquisitions on physical hardware.
+- Controlled timeout and failure recovery.
+- Solar arc preservation during active location acquisition.
+- Comparative battery-consumption measurements.
+
+No paired battery-consumption measurements are currently available. The implementation can proceed as a functional development baseline into subsequent validation cycles, but it must not yet be considered release-ready.
 
 ## Referências primárias
 
