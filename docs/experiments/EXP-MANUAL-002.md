@@ -1,6 +1,6 @@
 # Roman 24h Clock Day-Night | Fase 2 • toque nas coordenadas
 
-27/12/2026 · candidato a ensaio · nenhuma instalação ou medição física nesta revisão
+27/12/2026 · consolidated experimental record · final branch validation completed
 
 ## Base e alcance
 
