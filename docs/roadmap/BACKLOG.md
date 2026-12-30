@@ -1,29 +1,36 @@
-# Backlog de Evolução — Roman 24h Clock (Ciclo 4)
+# Feature and Issue Backlog — Roman 24h Clock Day-Night
 
-Fonte viva e versionada das funcionalidades pós-núcleo. O PDF `Roman24hClock_Guia_de_Retomada_v1.0.pdf` permanece como retrato consolidado da auditoria de 25/12/2026; novas propostas entram diretamente aqui sem interromper os Ciclos 0 a 3.
+Living, version-controlled backlog reconciled against actual repository source code and experimental evidence. For the overarching nine-cycle engineering plan and controlled reprioritization history, see [ROADMAP.md](ROADMAP.md).
 
-## Índice de Funcionalidades (Ciclo 4)
+> **Historical identifier note:** Identifiers `4A`–`4G` originated in the initial post-core Cycle 4 feature breakdown (`Roman24hClock_Guia_de_Retomada_v1.0.pdf`, 2026-12-25) and were later extended with proposals `4H` and `4I`. They are preserved as permanent feature identifiers and do not represent sequential strategic roadmap cycles.
 
-| ID | Funcionalidade | Status | Prioridade | Especificação |
-| :--- | :--- | :--- | :--- | :--- |
-| 4A | Paletas e estilos configuráveis | Proposta aprovada | P2 | [FEAT-4A-color-palettes.md](features/FEAT-4A-color-palettes.md) |
-| 4B | Segundos, órbita e AOD personalizáveis | Planejado | P2 | *A especificar* |
-| 4C | Duração da luz, trânsito e próximo evento | Planejado | P2 | *A especificar* |
-| 4D | Crepúsculos e expansão astronômica | Planejado | P3 | *A especificar* |
-| 4E | Data, bateria e complicações opcionais | Planejado | P3 | *A especificar* |
-| 4F | Modo manual e aplicativo companion | Sob demanda | P3 | *A especificar* |
-| 4G | Coordenadas geográficas centrais | Proposta aprovada | P2 | [FEAT-4G-geographic-coordinates.md](features/FEAT-4G-geographic-coordinates.md) |
+## Feature Backlog (`4A`–`4I`)
 
-## Implicações Arquiteturais nos Ciclos Anteriores
+| ID | Feature | Implementation Status | Experimental Validation Status | Priority | Specification |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **4A** | Configurable color palettes and styles (`themeColor`, `tintedNight`, `dialFont`, `showLogo`) | **Implemented** (`main@160c343`) | **Partially experimentally validated** (full 5-palette active/AOD visual sign-off pending) | P2 | [FEAT-4A-color-palettes.md](features/FEAT-4A-color-palettes.md) |
+| **4B** | Customizable seconds, orbit, and AOD | **Partially implemented** (`showDigitalClock` toggle present; seconds/orbit/AOD controls **Planned**) | Not validated as full feature | P2 | *To be specified* |
+| **4C** | Daylight duration, solar transit, and next event | **Planned** | Not applicable | P2 | *To be specified* |
+| **4D** | Twilight and additional astronomical features | **Planned** | Not applicable | P3 | *To be specified* |
+| **4E** | Date, battery, and optional complications | **Planned** | Not applicable | P3 | *To be specified* |
+| **4F** | Manual mode and companion application | **Deferred** (on demand) | Not applicable | P3 | *To be specified* |
+| **4G** | Central geographic coordinates (Slot 2 `LONG_TEXT`, `showCoordinates`, unified setup/manual refresh) | **Implemented & Automatically tested** (`CoordinateFormatterTest` 6/6, `Slot2ContractTest` 3/3) | **Partially experimentally validated** on Galaxy Watch 6 (remaining `EXP-MANUAL-002` checks pending) | P2 | [FEAT-4G-geographic-coordinates.md](features/FEAT-4G-geographic-coordinates.md) |
+| **4H** | Dial styles, bold open typography, and proportional text sizes (`dialStyle`, `dialFont` incl. `classic_bold` Liberation Serif Bold OFL & `modern_bold`, `textSize` 80/100/125/150%) | **Implemented & Automatically verified** (`1,000/1,000` matrix, SAT/bezel/orbit checks, `34/34` JVM tests, Debug/Release builds & AAPT2 verified on `feature/configurable-dial-font-size`) | **Pending** (official `wff-validator` XSD check, Wear OS emulator & Galaxy Watch 6 physical validation of all 10 visual-study variants) | P2 | [FEAT-4H-configurable-dial-font-size.md](features/FEAT-4H-configurable-dial-font-size.md) |
+| **4I** | Coordinate display resolution (coarser rounding / optional tenths of arcminute) | **Proposed** (intake 2026-12-29) | Not applicable | P2 | *To be specified* |
 
-| Ciclo | O que considerar para evitar retrabalho |
-| :--- | :--- |
-| **Ciclo 0** | Registrar e versionar o backlog permanente em `docs/roadmap/`. |
-| **Ciclo 1** | Nenhuma alteração necessária no motor astronômico por causa de `4A` ou `4G`. |
-| **Ciclo 2** | Garantir que `LocationSnapshot` preserve as coordenadas usadas no cálculo solar sem expô-las em logs (`PRI-01`) e excluindo o cache de backup. |
-| **Ciclo 3** | Validar o contrato provedor ↔ WFF mantendo o slot solar blindado (`isCustomizable="FALSE"`), permitindo personalização de estilo (`4A`) e avaliando como transportar coordenadas (`4G`) sem interferir em `TITLE`/`TEXT` de nascer e pôr do Sol. |
-| **Ciclo 4** | Implementar e validar uma funcionalidade por vez, cada uma com seu próprio teste de regressão. |
+## Diagnostic and Release Backlog Items
 
-## Itens Adiados (Sem Justificativa Atual)
+| ID | Item | Status | Target Cycle | Notes |
+| :--- | :--- | :--- | :---: | :--- |
+| **TST-HAPTIC-01** | Imperceptible manual refresh haptic feedback on Galaxy Watch 6 | **Proposed** (open investigation; root cause unconfirmed) | Cycle 3 | Taps and Toasts observed; physical click not felt. Investigate interruption filter, vibrator availability, system preferences, and timing without adding acquisitions. |
+| **REL-PACK-01** | Coordinated distribution of `:solar-provider` and `:watchface` packages | **Proposed** (open option) | Cycles 5–7 | Compare coordinated archive vs integrated / AAB / Play Store delivery constraints and cross-package signer rules. |
 
-* Aplicativo dedicado de telefone, servidor externo, monitoramento contínuo de posição e fase lunar — só reabrir se houver justificativa explícita de uso após o encerramento do núcleo.
+## Historical Reconciliation Notes
+
+* **4A & 4G:** Previously listed as "Proposta aprovada" in the 2026-12-25 backlog snapshot; both were implemented prior to `main@160c343` (commits `28db4ce`, `837d96e`, `d48042d`, `160c343`) and are reconciled above with separate implementation and experimental-validation statuses.
+* **4H extensions:** Future independent size/thickness presets (solar event times, coordinates, digital clock, logo, hands, solar rays, active/ambient typography) remain tracked under `4H` Phase 2+ without expanding Phase 1 scope.
+* **4I documentation note:** When editing `CoordinateFormatter` documentation under `4I`, align the example longitude rounding (`23° 35′ S` and `46° 39′ W`).
+
+## Deferred Items (No Current Justification)
+
+* Dedicated phone companion app, external server, continuous background location tracking, and lunar phase rendering — reopen only with explicit user justification after core and stabilization cycles conclude.
