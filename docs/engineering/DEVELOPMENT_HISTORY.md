@@ -45,7 +45,7 @@ Subsequent commits established the native customization baseline and core visual
 
 Manual tap-to-refresh on the geographic coordinates area, native feedback handling, and provisional solar fallback for invalid or unavailable `RANGED_VALUE` payloads were developed on branch `feature/manual-location-refresh` (implementation commits `928458f`, `77e995b`, `7b2bfd9`, `688a213`, `c6d1da6`, and `6274317`).
 
-The corresponding tracked repository state was integrated into `main` via squash merge `160c343` (pull request #4). Both `6274317` and `160c343` resolve to the exact same Git tree (`3b9eec0c28e9487da5359d87d94ead3985d03894`). The original development history is preserved locally via annotated archive tag `archive/feature/manual-location-refresh`.
+The corresponding tracked repository state was integrated into `main` via squash merge `160c343` (pull request #4). Both `6274317` and `160c343` resolve to the exact same Git tree (`3b9eec0c28e9487da5359d87d94ead3985d03894`). The original development history is preserved locally and on `origin` via annotated archive tag `archive/feature/manual-location-refresh`.
 
 As documented in [EXP-MANUAL-002.md](../experiments/EXP-MANUAL-002.md), compilation, JVM tests, APK installation, and automatic location acquisition were observed on the primary reference device; however, manual tap continuity, Toast behavior under varying notification permissions, imperceptible haptic feedback (`TST-HAPTIC-01`), concurrency, timeout recovery, and paired battery measurements remain pending experimental validation.
 
@@ -61,15 +61,17 @@ FEAT-4H expanded native WFF v1 customization from font-family selection into thr
 
 The deterministic generator and static verifier `tools/watchface_gen/generate_watchface.py` enforces open-font licensing, zero nested configuration blocks, SAT collision clearances (capping `roman_classic` to avoid `XXIII`/`XXIIII` collisions), radial bezel bounds (`R=203` tuck on `Huge`), Slot 2 `160×68` containment, and `1,000/1,000` logical combination coverage.
 
-Development commit `0f2f285` on `feature/configurable-dial-font-size` was integrated into `main` via squash merge `223e7e9` (pull request #5). Both commits reference the identical Git tree (`7ed2008c63477ac02d04786d38458d903c2884a5`). The original development commit is preserved locally via annotated archive tag `archive/feature/configurable-dial-font-size`.
+Development commit `0f2f285` on `feature/configurable-dial-font-size` was integrated into `main` via squash merge `223e7e9` (pull request #5). Both commits reference the identical Git tree (`7ed2008c63477ac02d04786d38458d903c2884a5`). The original development commit is preserved locally and on `origin` via annotated archive tag `archive/feature/configurable-dial-font-size`.
 
 ## 8. Repository Consolidation
 
-On 30 December 2026, the local repository was consolidated around `main` (`223e7e9689ae3313102e37687b5f07d2c227642c`) without rewriting history, discarding commits, or altering application source code. Two fully merged branches (`experiment/wff-solar-probe` and `feat/solar-engine`) and two tree-equivalent squashed branches (`feature/manual-location-refresh` and `feature/configurable-dial-font-size`, preserved via annotated archive tags) were removed locally. Details and recovery guidance are recorded in [REPOSITORY_CONSOLIDATION.md](REPOSITORY_CONSOLIDATION.md).
+On 30 December 2026, the local repository was consolidated around `main` (`223e7e9689ae3313102e37687b5f07d2c227642c`) without rewriting history, discarding commits, or altering application source code. Two fully merged branches (`experiment/wff-solar-probe` and `feat/solar-engine`) and two tree-equivalent squashed branches (`feature/manual-location-refresh` and `feature/configurable-dial-font-size`, preserved via annotated archive tags) were removed locally, followed by consolidation documentation commits `de4a09d` through `1114a93`.
+
+In a separate subsequent remote synchronization event on 30 December 2026, documentation commits `de4a09d` through `1114a93` (establishing `1114a93f80e2fc1992ea2728233844663d1310e0` as the verified historical consolidation baseline) and both annotated archive tags (`89605d81...` → `6274317` and `ba166307...` → `0f2f285`) were published to `origin`, and the four redundant remote branches were removed. Details and recovery guidance are recorded in [REPOSITORY_CONSOLIDATION.md](REPOSITORY_CONSOLIDATION.md).
 
 ## 9. Remaining Validation Requirements
 
-Consolidated source integrity, automated unit tests (`:solar-engine:test` `15/15`, `:solar-provider:testDebugUnitTest` `19/19`), Gradle Debug/Release assemblies, WFF static checks (`1,000/1,000`), and `aapt2` APK inspections do not substitute for runtime or official schema validation. The following remain pending:
+Consolidated source integrity, automated unit tests (`:solar-engine:test` `15/15`, `:solar-provider:testDebugUnitTest` `19/19`), Gradle Debug/Release assemblies, WFF static structural and geometric checks (`1,000/1,000` logical configuration combinations using parsed bundled TTF tables and estimated device-font metrics), and `aapt2` APK inspections do not substitute for observed runtime rendering or official schema validation. The following remain pending:
 
 - Official WFF v1 XSD validation via `wff-validator` (Cycle 2).
 - Wear OS emulator rendering and runtime memory inflation profiling for FEAT-4H (`6,092` XML elements / `1,329` `<PartText>` declarations).
@@ -93,7 +95,8 @@ Consolidated source integrity, automated unit tests (`:solar-engine:test` `15/15
 | 28 December 2026 | Restoration and unified Slot 2 | `688a213` | Restored `watchface.xml` (`67,389` bytes) and unified Slot 2/3 interaction in WFF v1. |
 | 29 December 2026 | Phase 2 reconciliation and PR #4 | `6274317` (impl.) / `160c343` (PR #4 squash) | Integrated manual location refresh and fallback; tree `3b9eec0c...` preserved at `archive/feature/manual-location-refresh`. |
 | 30 December 2026 | FEAT-4H and PR #5 | `0f2f285` (impl.) / `223e7e9` (PR #5 squash) | Integrated dial styles, Liberation Serif Bold (OFL), and proportional integer text scaling; tree `7ed2008c...` preserved at `archive/feature/configurable-dial-font-size`. |
-| 30 December 2026 | Local repository consolidation | See [REPOSITORY_CONSOLIDATION.md](REPOSITORY_CONSOLIDATION.md) | Consolidated local repository around `main`, archived squashed branches, removed 4 redundant local branches, and documented GitHub Flow. |
+| 30 December 2026 | Local repository consolidation | `de4a09d`–`1114a93` (see [REPOSITORY_CONSOLIDATION.md](REPOSITORY_CONSOLIDATION.md)) | Consolidated local repository around `main`, archived squashed branches via annotated tags, removed 4 redundant local branches, and documented GitHub Flow. |
+| 30 December 2026 | Remote repository synchronization | `1114a93` (`origin/main`), tags `89605d81...` & `ba166307...` | Published consolidation documentation commits (`de4a09d`–`1114a93`) and both annotated archive tags to `origin`, removed 4 redundant remote branches, and verified live parity at historical baseline `1114a93`. |
 
 Related specifications and experiment records:
 

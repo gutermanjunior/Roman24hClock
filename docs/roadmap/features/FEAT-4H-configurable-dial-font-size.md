@@ -1,6 +1,6 @@
 # FEAT-4H — Dial Styles, Bold Typography, and Proportional Text Sizes
 
-* **Status:** FEAT-4H has been implemented and integrated into the canonical development branch (`main@223e7e9`) through pull request #5 (original development commit `0f2f285` preserved locally via `archive/feature/configurable-dial-font-size`). Automated structural verification (`1,000/1,000` logical combinations + SAT/bezel/orbit checks), JVM regression tests (`34/34`), build validation (Debug & Release), and `aapt2` APK inspections have been performed. Official `wff-validator` XSD validation, Wear OS emulator profiling, and physical-device accessibility validation and remaining runtime checks on Samsung Galaxy Watch 6 are tracked separately.
+* **Status:** FEAT-4H has been implemented and integrated into the canonical development branch (`main@223e7e9`) through pull request #5 (original development commit `0f2f285` preserved locally and on `origin` via `archive/feature/configurable-dial-font-size`). Automated structural verification (`1,000/1,000` logical configuration combinations plus geometric SAT/bezel/orbit checks using parsed bundled TTF tables and estimated device-font metrics for `SYNC_TO_DEVICE`), JVM regression tests (`34/34`), Gradle Debug/Release builds, and `aapt2` APK inspections have been performed. Official `wff-validator` XSD schema validation, Wear OS emulator rendering/profiling, and physical-device runtime and visual validation on Samsung Galaxy Watch 6 remain pending and are tracked separately.
 * **Priority:** P2 (controlled reprioritization ahead of Cycle 2 completion)
 * **Strategic roadmap reference:** [ROADMAP.md](../ROADMAP.md) and [BACKLOG.md](../BACKLOG.md)
 * **Impacted modules:** `:watchface` (`watchface.xml`, `strings.xml`, `res/font/classic_bold.ttf`), `tools/watchface_gen/generate_watchface.py`, `docs/licenses/Liberation_Serif-OFL.txt`
@@ -144,7 +144,7 @@ python tools\watchface_gen\generate_watchface.py --inspect-apks
 
 ### Verified (Static & Automated)
 
-* **Idempotent generation & static verification (`--generate --verify --report`):** `1,000/1,000` logical combinations (`5 dialStyle × 5 dialFont × 4 textSize × 5 themeColor × 2 modes`), strict integer `Font/@size` and `Ellipse` coords, zero nested config blocks, exact open-font hashes & OFL license files, SAT/bezel/dot/orbit clearances.
+* **Idempotent generation & static verification (`--generate --verify --report`):** `1,000/1,000` logical configuration combinations (`5 dialStyle × 5 dialFont × 4 textSize × 5 themeColor × 2 modes` — static structural coverage, not independently rendered images), strict integer `Font/@size` and `Ellipse` coords, zero nested config blocks, exact open-font hashes & OFL license files, and geometric SAT/bezel/dot/orbit clearances (using parsed TTF tables for bundled fonts and conservative estimated metrics for `SYNC_TO_DEVICE`).
 * **Android Studio inspections (`studio_analyze_file`):** `0` errors / `0` warnings on `watchface.xml` and `strings.xml`.
 * **Unit regression tests (`--rerun-tasks`):** `:solar-engine:test` (`15 passed, 0 failed, 0 skipped`) and `:solar-provider:testDebugUnitTest` (`19 passed, 0 failed, 0 skipped`) — **`34/34` passed**.
 * **Gradle builds:** `:watchface:assembleDebug` and `:watchface:assembleRelease` succeeded.
@@ -152,7 +152,7 @@ python tools\watchface_gen\generate_watchface.py --inspect-apks
   * Debug APK: `1,100,016 B`, SHA-256 `c91c3b7e5244293de064d659d227345bdb9896ecf319c61e165c4cb1b0a2fbbe`, valid debug signature (`ccf4b1f3...`), `raw/watchface -> res/raw/watchface.xml` (`465,917 B` / `17,399 B` compressed, exact SHA-256 match).
   * Release unsigned APK: `1,032,708 B`, SHA-256 `b721cb2d4dab8444818ef5452e4b05ccb9d99da7ad016133f0b4222314067509`, unsigned (expected without release keystore), `raw/watchface -> res/li.xml` (`465,917 B` / `17,399 B` compressed, exact SHA-256 match).
   * Both APKs include `font/classic_bold`, `font/classic_serif`, `font/roman_lapidary`, zero proprietary fonts, all `dial_style_*`/`font_*`/`text_size_*` strings, `android:hasCode="false"`, `com.google.wear.watchface.format.version=1`, `standalone=true`, and zero `uses-permission`.
-* **Git hygiene:** `git diff --check` exited `0`. `:solar-engine`, `:solar-provider`, `watchface/release/watchface-release.apk`, and `Roman24hClock_Feature_Intake_20261229.md` remain untouched.
+* **Git hygiene & integration scope:** `git diff --check` exited `0`. The FEAT-4H integration (`0f2f285` / `223e7e9`) added the previously untracked feature intake document (`Roman24hClock_Feature_Intake_20261229.md`, `blob 237251f4...`) to version control; Git metadata records its addition rather than its prior untracked content history. The `:solar-engine` and `:solar-provider` modules and `watchface/release/watchface-release.apk` remained unchanged between `160c343` and `223e7e9`.
 
 ### Pending (Not Executed)
 
