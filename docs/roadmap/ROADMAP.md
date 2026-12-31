@@ -8,9 +8,10 @@ Earlier project documents (see [BACKLOG.md](BACKLOG.md)) grouped post-core visua
 
 ## Controlled Reprioritization Notice
 
-Following completion of **Cycle 1** (`main@160c343`), the project owner authorized implementing **FEAT-4H Phase 1 (Configurable Roman numeral font sizes)** ahead of **Cycle 2 (WFF integrity validation)**.
+Following completion of **Cycle 1** (`main@160c343`), the project owner authorized implementing **FEAT-4H** ahead of **Cycle 2 (WFF integrity validation)**.
 
-* This is a controlled reprioritization on an isolated branch (`feature/configurable-dial-font-size`).
+* FEAT-4H was implemented and integrated into `main` through pull request #5 (`223e7e9`).
+* The original development history is preserved locally via annotated archive tag `archive/feature/configurable-dial-font-size` (`0f2f285`).
 * **Cycle 2 is NOT completed** and remains the next planned infrastructure cycle.
 * Strategic cycle numbering (Cycles 1–9) is preserved without renumbering.
 
@@ -19,7 +20,7 @@ Following completion of **Cycle 1** (`main@160c343`), the project owner authoriz
 | Cycle | Focus | Status | Evidence / Notes |
 | :---: | :--- | :--- | :--- |
 | **1** | Functional baseline (solar engine, provider, unified Slot 2 interaction, provisional solar fallback, manual location refresh) | **Completed** (baseline) / **Partially experimentally validated** | Consolidated on `main` via PR #4 (`160c343`). Debug APKs built and installed on Galaxy Watch 6; automatic acquisition, coordinate tap, and Toasts observed; full manual interaction & battery matrix in [EXP-MANUAL-002.md](../experiments/EXP-MANUAL-002.md) remains pending. |
-| **—** | *Controlled reprioritization:* **FEAT-4H** — Dial styles (`dialStyle`), licensed bold typography (`classic_bold` / `modern_bold`), and proportional integer text scaling (`textSize`) | **Implemented** (built, `1,000/1,000` matrix & AAPT2 verified; physical validation pending) | Branch `feature/configurable-dial-font-size`; generator `tools/watchface_gen/generate_watchface.py`; see [FEAT-4H-configurable-dial-font-size.md](features/FEAT-4H-configurable-dial-font-size.md). |
+| **—** | *Controlled reprioritization:* **FEAT-4H** — Dial styles (`dialStyle`), licensed bold typography (`classic_bold` / `modern_bold`), and proportional integer text scaling (`textSize`) | **Implemented & Integrated** (`main@223e7e9`, PR #5; `1,000/1,000` matrix & AAPT2 verified; physical validation pending) | Integrated via PR #5 (`223e7e9`); original history archived at `archive/feature/configurable-dial-font-size` (`0f2f285`); generator `tools/watchface_gen/generate_watchface.py`; see [FEAT-4H-configurable-dial-font-size.md](features/FEAT-4H-configurable-dial-font-size.md). |
 | **2** | WFF integrity validation (`wff-validator` XSD checks, non-empty/structural guards in build pipeline) | **Planned** (not completed) | Preliminary specification prepared; planned branch `build/wff-integrity-validation` not yet created. Protects against regressions like historical zero-byte `watchface.xml` (`7b2bfd9`). |
 | **3** | Emulator validation, Logcat diagnostics, and regression testing | **Planned** | Includes `TST-HAPTIC-01` (imperceptible manual refresh haptic feedback on Galaxy Watch 6) and remaining `EXP-MANUAL-002` runtime tests. |
 | **4** | Comprehensive English standardization | **Planned** (partially started progressively) | `:watchface` `values/strings.xml`, `watchface.xml` comments, and roadmap docs updated progressively during `FEAT-4H`; `:solar-provider` `strings.xml` (coupled to Slot 2 contract) and legacy docs remain for Cycle 4. |
@@ -31,7 +32,7 @@ Following completion of **Cycle 1** (`main@160c343`), the project owner authoriz
 
 ## Recommended Next Steps
 
-1. Physically validate **FEAT-4H** (`feature/configurable-dial-font-size`) on the Samsung Galaxy Watch 6 (SM-R965F, Android 16 / API 36, One UI 8 Watch), covering all 10 visual-study variants (`A/A2`, `B/B2`, `C/C2`, `D`, `E`, `F`, `G`), `XXIII`/`XXIIII` spacing in `classic_bold`, `SYNC_TO_DEVICE` real widths, `Huge` clipping checks, palettes/`tintedNight`, lock screen redaction, AOD, persistence, and Slot 2 single tap.
+1. Physically validate **FEAT-4H** (integrated on `main@223e7e9` via PR #5) on the Samsung Galaxy Watch 6 (`SM-R965F`, Android 16 / API 36, One UI 8 Watch), covering all 10 visual-study variants (`A/A2`, `B/B2`, `C/C2`, `D`, `E`, `F`, `G`), `XXIII`/`XXIIII` spacing in `classic_bold`, `SYNC_TO_DEVICE` real widths, `Huge` clipping checks, palettes/`tintedNight`, lock screen redaction, AOD, persistence, and Slot 2 single tap.
 2. Merge `FEAT-4H` after physical sign-off (or adjust Large sizes if visual clipping/crowding is observed).
 3. Resume **Cycle 2** (`build/wff-integrity-validation`) to integrate official WFF v1 XSD validation (`wff-validator`) and automated XML/APK integrity checks.
 4. Execute **Cycle 3** emulator/Logcat diagnostics, including `TST-HAPTIC-01` and remaining `EXP-MANUAL-002` experiments.

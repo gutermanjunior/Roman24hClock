@@ -1,6 +1,6 @@
 # FEAT-4H — Dial Styles, Bold Typography, and Proportional Text Sizes
 
-* **Status:** Implemented (complete WFF v1 declarative scope), structurally verified (`1,000/1,000` logical combinations + SAT/bezel/orbit checks), built (Debug & Release), regression-tested (`34/34` JVM unit tests), and inspected via `aapt2` on branch `feature/configurable-dial-font-size`. Official `wff-validator` XSD check, Wear OS emulator rendering, and Samsung Galaxy Watch 6 physical validation remain pending.
+* **Status:** FEAT-4H has been implemented and integrated into the canonical development branch (`main@223e7e9`) through pull request #5 (original development commit `0f2f285` preserved locally via `archive/feature/configurable-dial-font-size`). Automated structural verification (`1,000/1,000` logical combinations + SAT/bezel/orbit checks), JVM regression tests (`34/34`), build validation (Debug & Release), and `aapt2` APK inspections have been performed. Official `wff-validator` XSD validation, Wear OS emulator profiling, and physical-device accessibility validation and remaining runtime checks on Samsung Galaxy Watch 6 are tracked separately.
 * **Priority:** P2 (controlled reprioritization ahead of Cycle 2 completion)
 * **Strategic roadmap reference:** [ROADMAP.md](../ROADMAP.md) and [BACKLOG.md](../BACKLOG.md)
 * **Impacted modules:** `:watchface` (`watchface.xml`, `strings.xml`, `res/font/classic_bold.ttf`), `tools/watchface_gen/generate_watchface.py`, `docs/licenses/Liberation_Serif-OFL.txt`
