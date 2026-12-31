@@ -56,20 +56,29 @@ No unique tracked source changes existed outside `main`. Consequently, no redund
 
 ## 7. Historical Archive References
 
-Two local annotated archive tags (not product releases) preserve the pre-squash development chains:
+Two annotated archive tags (not product releases) were created locally during consolidation and subsequently published to `origin` to preserve the pre-squash development chains:
 
-| Archive tag | Target commit | Tag object | Integration commit |
-| :--- | :--- | :--- | :--- |
-| `archive/feature/manual-location-refresh` | `6274317b31e88a0c26dc112ec5c252441644ce31` | `89605d8` | `160c343d0d262a7ac5515bff2d5f56cf1d457e56` |
-| `archive/feature/configurable-dial-font-size` | `0f2f285685fcde13e2d2f6cf0fd34ab10698d162` | `ba16630` | `223e7e9689ae3313102e37687b5f07d2c227642c` |
+| Archive tag | Target commit | Tag object | Integration commit | Availability |
+| :--- | :--- | :--- | :--- | :--- |
+| `archive/feature/manual-location-refresh` | `6274317b31e88a0c26dc112ec5c252441644ce31` | `89605d81bc0cda533a9288ac0067952a6f176731` | `160c343d0d262a7ac5515bff2d5f56cf1d457e56` | Local and `origin` |
+| `archive/feature/configurable-dial-font-size` | `0f2f285685fcde13e2d2f6cf0fd34ab10698d162` | `ba1663072e24564816faf9e6afac50c63f57c2be` | `223e7e9689ae3313102e37687b5f07d2c227642c` | Local and `origin` |
 
-Both tags were verified with `git cat-file -t` (confirming type `tag`), `git rev-parse '<tag>^{commit}'`, and `git show --no-patch`.
+Both tags were verified locally with `git cat-file -t` (confirming type `tag`), `git rev-parse '<tag>^{commit}'`, and `git show --no-patch`, and verified remotely via `git ls-remote --tags origin` with identical tag object IDs and peeled targets.
 
 ## 8. Local Branch Cleanup
 
 After verifying a private offline Git bundle backup and passing an independent `git clone --mirror` restoration test, the four redundant local branches were removed one at a time (`experiment/wff-solar-probe`, `feat/solar-engine` via `-d`; `feature/manual-location-refresh`, `feature/configurable-dial-font-size` via `-D` after archive tag verification).
 
 Local branch count was reduced from `5` to `1` (`main`).
+
+### 8.1 Subsequent Remote Synchronization (30 December 2026)
+
+Following the initial local-only consolidation, a separate owner-executed remote synchronization event on 30 December 2026 aligned `origin` with the consolidated local repository:
+
+- Published the local consolidation documentation commits (`de4a09d`, `291f027`, `cf172d5`, and `1114a93`) on `main`, establishing `1114a93f80e2fc1992ea2728233844663d1310e0` as the verified historical consolidation baseline.
+- Published both annotated historical archive tags to `origin` with verified parity against their original local tag object IDs and peeled commit targets (`archive/feature/manual-location-refresh` `89605d81bc0cda533a9288ac0067952a6f176731` → `6274317b31e88a0c26dc112ec5c252441644ce31`; `archive/feature/configurable-dial-font-size` `ba1663072e24564816faf9e6afac50c63f57c2be` → `0f2f285685fcde13e2d2f6cf0fd34ab10698d162`).
+- Removed the four redundant remote branches (`experiment/wff-solar-probe`, `feat/solar-engine`, `feature/manual-location-refresh`, and `feature/configurable-dial-font-size`) from `origin`.
+- Confirmed live remote synchronization via `git ls-remote --heads --tags origin` showing `main` (`1114a93f80e2fc1992ea2728233844663d1310e0`) as the sole remote branch alongside both annotated archive tags, matching local `main` and `origin/main` at that baseline.
 
 ## 9. Application Integrity Checks
 
@@ -93,14 +102,14 @@ Executed on the canonical baseline prior to documentation commits:
 
 ## 11. Known Limitations
 
-- **Local-only scope:** No commits, archive tags, or branch deletions were pushed to GitHub. Remote branches remain unchanged until separately reviewed and authorized.
+- **Two-stage consolidation scope:** The initial consolidation was intentionally executed locally without remote mutations. Remote publication of documentation commits `de4a09d` through `1114a93`, publication of both annotated archive tags, and controlled removal of the four redundant remote branches were completed in a separate subsequent remote synchronization event on 30 December 2026 (see Section 8.1).
 - **Historical GitHub PR API metadata:** `gh` CLI was unavailable/unauthenticated during consolidation; PR numbers were verified from local Git merge and commit messages.
 - **Pending product validation:** Official `wff-validator` XSD checks (Cycle 2), Wear OS emulator profiling, and Samsung Galaxy Watch 6 physical testing of FEAT-4H and remaining `EXP-MANUAL-002` items remain open.
 - **Legacy documentation language:** Existing Portuguese sections in `README.md`, older experiment records, and `:solar-provider/src/main/res/values/strings.xml` remain outside the consolidation scope (tracked under Cycle 4).
 
 ## 12. Recovery Procedure
 
-Every removed branch remains recoverable through either `main`, a local annotated archive tag, or an offline Git bundle backup.
+Every removed branch remains recoverable through either `main`, an annotated archive tag (preserved locally and on `origin`), or an offline Git bundle backup.
 
 To restore an archived branch under a new name without altering `main` or existing tags:
 
